@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>money-manager</title>
+	<script type="text/javascript" src="./constants.js"></script>
+	<script type="text/javascript" src="db.js"></script>
+	<script type="text/javascript" src="./app.js"></script>
+	<link rel="stylesheet" type="text/css" href="./app.css">
+</head>
+<body>
+
+  <!-- Pages -->
+  <div id="home" class="page">
+  	<div class="monthNavigation">
+  		<button class="monthNavigationContent" onclick="client.monthChanged(-1)">prev</button>
+  		<span class="monthNavigationContent" id="currMonthYear">MMM,yyyy</span>
+  		<button class="monthNavigationContent" onclick="client.monthChanged(1)">next</button>
+  	</div>
+  	<div class="expenseSummary">
+  		<div class="expenseSummaryContent">
+  			<span>Income</span>
+  			<span class="incomeSummaryValue">0</span>
+  		</div>
+  		<div class="expenseSummaryContent">
+  			<span>Expense</span>
+  			<span class="expenseSummaryValue">0</span>
+  		</div>
+  		<div class="expenseSummaryContent">
+	  		<span>Total</span>
+	  		<span class="totalSummaryValue">0</span>
+  		</div>
+  	</div>
+  	<div id="expenseList"></div>
+
+  	<button class="floatingButton" onclick="client.toggleBottomSheet(true)">+</button>
+
+  	<div id="bottomSheet" class="bottomSheet">
+	  <div class="sheetHandle"></div>
+	  <div class="sheetContent">
+	    <div class="transactionHeader">
+	    	<span onclick="client.closeBottomSheet()" class="transactionHeaderContent">close</span>
+	    	<span class="transactionWindowHeader transactionHeaderContent">Add Transaction</span>
+	    	<button class="transactionDeleteButton transactionHeaderContent" onclick="client.deleteTransaction()">Delete</button>
+	    </div>
+	    <div class="transactionWindowContent" id="transactionForm">
+	    	<div class="transactionWindowType">
+			  <input type="radio" id="expense" name="transactionType" value="expense" checked>
+			  <label for="expense" class="transactionTypeCard">
+			    Expense
+			  </label>
+
+			  <input type="radio" id="income" name="transactionType" value="income">
+			  <label for="income" class="transactionTypeCard">
+			    Income
+			  </label>
+			</div>
+			<div class="transactionWindowForm">
+				<div>
+					<label>Date:</label>
+					<input type="date" name="date" id="transactionDate">
+				</div>
+				<div>
+					<label>Amount:</label>
+					<input type="number" name="amount">
+				</div>
+				<div>
+					<label>Account:</label>
+					<input type="text" name="account">
+				</div>
+				<div>
+					<label>Category:</label>
+					<input type="text" name="category">
+				</div>
+				<div>
+					<label>Note:</label>
+					<input type="text" name="description">
+				</div>
+			</div>
+			<div class="transactionWindowSubmit">
+				<button onclick="client.saveTransaction(true)" class="addAnotherButton">Add Another</button>
+				<button onclick="client.saveTransaction(false)">Save</button>
+			</div>
+	    </div>
+	  </div>
+	</div>
+
+
+  </div>
+  <div id="stats" class="page" style="display:none">
+  	stats content
+  </div>
+  <div id="budget" class="page" style="display:none">
+  	budget content
+  </div>
+  <div id="settings" class="page" style="display:none">
+  	settings content
+  </div>
+
+  <!-- GLOBAL Bottom Navigation -->
+  <div id="bottomNav">
+    <button class="bottomNavContent" onclick="client.showPage(constants.NAV_PAGE_HOME)">Home</button>
+    <button class="bottomNavContent" onclick="client.showPage(constants.NAV_PAGE_STATS)">Stats</button>
+    <button class="bottomNavContent" onclick="client.showPage(constants.NAV_PAGE_BUDGET)">Budget</button>
+    <button class="bottomNavContent" onclick="client.showPage(constants.NAV_PAGE_SETTINGS)">Settings</button>
+  </div>
+
+  <script>
+  	window.onload = async function () {
+  		await db.init();
+  		client.init();
+	};
+  </script>
+</body>
+</html>

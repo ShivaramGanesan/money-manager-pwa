@@ -1,0 +1,264 @@
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+#home {
+  height: 100vh;        /* full screen */
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.expenseSummary {
+  display: flex;
+  width: 100%;
+  gap: 20px;
+  padding: 10px;
+}
+
+.expenseSummaryContent {
+  flex: 1;              /* each takes equal width */
+  text-align: center;  /* optional: center text */
+  padding: 12px 0;  
+  border: solid 1px;   /* optional spacing */
+  display: flex;
+  flex-direction: column;
+}
+
+#expenseList
+{
+	overflow: scroll;
+	height: 100%;
+	border: solid 1px;
+	flex: 1;              /* THIS is the key */
+	overflow-y: auto;
+	padding: 10px;
+	margin:20px;
+}
+
+#bottomNav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+
+  display: flex;
+  /*width: 100%;*/
+  gap: 20px;
+  /*height: 200px;*/
+
+  background: white; /* important so content doesn't show through */
+  border-top: 1px solid #ccc;
+
+  z-index: 1000;
+  padding: 20px;
+}
+.bottomNavContent{
+	flex: 1;              /* each takes equal width */
+  	text-align: center;  /* optional: center text */
+  	padding: 12px 0;  
+  	border: solid 1px;   /* optional spacing */
+}
+
+.monthNavigation
+{
+	display: flex;
+  	width: 100%;
+  	gap: 20px;
+  	padding: 10px;
+}
+.monthNavigationContent
+{
+	flex: 1;              /* each takes equal width */
+  	text-align: center;  /* optional: center text */
+  	padding: 12px 0;  
+  	border: solid 1px;   /* optional spacing */
+
+}
+
+.expenseItemGroup
+{
+	border: solid 1px;
+    padding: 20px;
+    border-radius: 20px;
+}
+.expenseItemGroupHeader
+{
+	display: flex;
+}
+.expenseItemGroupHeaderContents
+{
+	flex: 1;
+	text-align: center;
+}
+.contentsParent{
+	display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+    flex: 1;
+}
+.expenseItemContent
+{
+	display: flex;
+}
+
+.floatingButton {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+
+  border: none;
+  background: #4CAF50;
+  color: white;
+  font-size: 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  /*z-index: 999;*/
+  bottom: 180px; /* above bottom nav if you have one */
+  right: 110px;
+
+}
+
+
+
+.bottomSheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  height: 70%;
+  background: white;
+
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+
+  transform: translateY(100%);
+  transition: transform 0.3s ease-in-out;
+
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
+  margin: 50px;
+}
+
+/* visible state */
+.bottomSheet.open {
+  transform: translateY(0);
+}
+
+/* small drag handle */
+.sheetHandle {
+  width: 40px;
+  height: 5px;
+  background: #ccc;
+  border-radius: 10px;
+  margin: 10px auto;
+}
+
+
+
+
+.transactionWindowType {
+  display: flex;
+  gap: 12px;
+}
+
+.transactionWindowType input[type="radio"] {
+  display: none;
+}
+
+.transactionTypeCard {
+  flex: 1;
+  padding: 16px;
+  text-align: center;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.transactionTypeCard:hover {
+  border-color: #666;
+}
+
+.transactionWindowType input[type="radio"]:checked + .transactionTypeCard {
+  background: #1976d2;
+  color: white;
+  border-color: #1976d2;
+}
+
+.sheetContent
+{
+	padding: 20px;
+}
+
+.transactionWindowContent
+{
+	margin:20px;
+}
+
+.transactionWindowForm
+{
+	margin-top: 20px
+}
+
+/*.transactionWindowForm > div
+{
+	padding: 10px;
+    display: flex;
+    gap: 20px;
+
+}*/
+
+.transactionWindowForm > div {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.transactionWindowForm label {
+    text-align: right;   /* optional */
+    font-weight: 500;
+}
+
+.transactionWindowForm input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.transactionWindowSubmit{
+	display: flex;
+	gap: 20px;
+}
+
+.transactionWindowSubmit > button{
+	flex: 1;
+}
+
+.transactionDeleteButton{
+	display: none;
+}
+.transactionHeader
+{
+	display: flex;
+}
+.transactionHeaderContent
+{
+	flex: 1;
+}

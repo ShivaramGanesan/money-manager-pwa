@@ -1,0 +1,10 @@
+{
+  "name": "Money Manager",
+  "short_name": "Money",
+  "description": "Offline Personal Expense Tracker",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1976d2",
+  "orientation": "portrait"
+}

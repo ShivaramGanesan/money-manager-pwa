@@ -1,7 +1,7 @@
 // db.js
 
 const DB_NAME = "budget_app";
-const DB_VERSION = 1;
+const DB_VERSION = 8;
 
 let dbInstance = null;
 
@@ -13,6 +13,8 @@ function init() {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
 
     request.onupgradeneeded = (event) => {
+
+
       const db = event.target.result;
 
       // -------------------------
@@ -41,6 +43,32 @@ function init() {
           keyPath: "id"
         });
       }
+
+      // -------------------------
+      // SyncEvents Table
+      // -------------------------
+      if (!db.objectStoreNames.contains("syncEvents")) {
+        db.createObjectStore("syncEvents", {
+          keyPath: "id"
+        });
+      }
+
+      // -------------------------
+      // Settings Table
+      // -------------------------
+      if (!db.objectStoreNames.contains("keyValue")) {
+        const settingsStore = db.createObjectStore("keyValue", {
+          keyPath: "key"
+        });
+
+        // settingsStore.createIndex("key", "key", { unique: true });
+      }
+      // else{
+      //   const settingsStore = event.target.transaction.objectStore("settings");
+      //   if (!settingsStore.indexNames.contains("key")) {
+      //     settingsStore.createIndex("key", "key", { unique: true });
+      //   }
+      // }
     };
 
     request.onsuccess = (event) => {
@@ -49,10 +77,14 @@ function init() {
     };
 
     request.onerror = () => {
-      reject("Failed to open database");
+      console.error("IndexedDB open error:", event.target.error);
+      reject(event.target.error);
     };
   });
 }
+
+
+//TODO - add atomicity
 
 /* -----------------------------
    TRANSACTIONS
@@ -61,16 +93,22 @@ function init() {
 // Add / Update transaction
 function addTransaction(tx) {
   return new Promise((resolve, reject) => {
+
     const store = dbInstance
       .transaction("transactions", "readwrite")
       .objectStore("transactions");
 
     const request = store.put(tx);
 
-    request.onsuccess = () => resolve(true);
+    request.onsuccess = function (event) {
+
+      resolve(event);
+    };
+
     request.onerror = () => reject("Failed to add transaction");
   });
 }
+
 
 function editTransaction(tx) {
   return new Promise((resolve, reject) => {
@@ -80,7 +118,12 @@ function editTransaction(tx) {
 
     const request = store.put(tx);
 
-    request.onsuccess = () => resolve(true);
+    request.onsuccess = function (event) {
+
+      resolve(event);
+    };
+
+    // request.onsuccess = () => resolve(true);
     request.onerror = () => reject("Failed to update transaction");
   });
 }
@@ -154,8 +197,49 @@ function deleteTransaction(id) {
 
     const request = store.delete(id);
 
-    request.onsuccess = () => resolve(true);
+    request.onsuccess = function (event) {
+
+      resolve(event);
+    };
+
+    // request.onsuccess = () => resolve(true);
     request.onerror = () => reject("Failed to delete transaction");
+  });
+}
+
+function deleteAccount(id) {
+  return new Promise((resolve, reject) => {
+    const store = dbInstance
+      .transaction("accounts", "readwrite")
+      .objectStore("accounts");
+
+    const request = store.delete(id);
+
+    request.onsuccess = function (event) {
+
+      resolve(event);
+    };
+
+    // request.onsuccess = () => resolve(true);
+    request.onerror = () => reject("Failed to delete account");
+  });
+}
+
+function deleteCategory(id) {
+  return new Promise((resolve, reject) => {
+    const store = dbInstance
+      .transaction("categories", "readwrite")
+      .objectStore("categories");
+
+    const request = store.delete(id);
+
+    request.onsuccess = function (event) {
+
+      resolve(event);
+    };
+
+    // request.onsuccess = () => resolve(true);
+    request.onerror = () => reject("Failed to delete category");
   });
 }
 
@@ -172,7 +256,12 @@ function addCategory(cat) {
 
     const request = store.put(cat);
 
-    request.onsuccess = () => resolve(true);
+    request.onsuccess = function (event) {
+
+      resolve(true);
+    };
+
+    // request.onsuccess = () => resolve(true);
     request.onerror = () => reject("Failed to add category");
   });
 }
@@ -204,7 +293,11 @@ function addAccount(acc) {
 
     const request = store.put(acc);
 
-    request.onsuccess = () => resolve(true);
+    request.onsuccess = function (event) {
+      resolve(true);
+    };
+
+    // request.onsuccess = () => resolve(true);
     request.onerror = () => reject("Failed to add account");
   });
 }
@@ -223,6 +316,146 @@ function getAccounts() {
   });
 }
 
+function addSyncEvent(event) {
+  return new Promise((resolve, reject) => {
+    const store = dbInstance
+      .transaction("syncEvents", "readwrite")
+      .objectStore("syncEvents");
+
+    const request = store.put(event);
+
+    request.onsuccess = () => resolve(true);
+    request.onerror = () => reject("Failed to add sync event");
+  });
+}
+
+function getUnsyncedEvents() {
+  return new Promise((resolve, reject) => {
+    const store = dbInstance
+      .transaction("syncEvents", "readonly")
+      .objectStore("syncEvents");
+
+    const request = store.getAll();
+
+    request.onsuccess = () => {
+      resolve(request.result || []);
+    };
+
+    request.onerror = () => reject("Failed to fetch unsynced events");
+  });
+}
+
+function markEventsSynced(eventIds) {
+  return new Promise((resolve, reject) => {
+    const tx = dbInstance.transaction("syncEvents", "readwrite");
+    const store = tx.objectStore("syncEvents");
+
+    let completed = 0;
+
+    eventIds.forEach((id) => {
+      const getReq = store.get(id);
+
+      getReq.onsuccess = () => {
+        const event = getReq.result;
+
+        if (event) {
+          event.synced = true;
+          store.put(event);
+        }
+
+        completed++;
+
+        if (completed === eventIds.length) {
+          resolve(true);
+        }
+      };
+
+      getReq.onerror = () => reject("Failed to mark events synced");
+    });
+  });
+}
+
+
+function deleteAllEvents() {
+  return new Promise((resolve, reject) => {
+    const store = dbInstance
+      .transaction("syncEvents", "readwrite")
+      .objectStore("syncEvents");
+
+    const request = store.clear();
+
+    request.onsuccess = () => resolve(true);
+    request.onerror = () => reject("Failed to delete events");
+  });
+}
+
+function getAllEvents() {
+  return new Promise((resolve, reject) => {
+    const store = dbInstance
+      .transaction("syncEvents", "readonly")
+      .objectStore("syncEvents");
+
+    const request = store.getAll();
+
+    request.onsuccess = () => {
+      const events = request.result || [];
+
+      events.sort((a, b) => a.timestamp - b.timestamp); // ascending
+      // events.sort((a, b) => b.timestamp - a.timestamp); // descending
+
+      resolve(events);
+    };
+    request.onerror = () => reject("Failed to fetch events");
+  });
+}
+
+function setSetting(key, value) {
+  return new Promise((resolve, reject) => {
+    const store = dbInstance
+      .transaction("keyValue", "readwrite")
+      .objectStore("keyValue");
+
+    const request = store.put({
+      key,
+      value
+    });
+
+    request.onsuccess = () => resolve(true);
+    request.onerror = () => reject("Failed to set setting");
+  });
+}
+
+function getSetting(key) {
+  return new Promise((resolve, reject) => {
+    const store = dbInstance
+      .transaction("keyValue", "readonly")
+      .objectStore("keyValue");
+
+    const request = store.get(key);
+
+
+    request.onsuccess = () => {
+      resolve(request.result ? request.result.value : null);
+    };
+
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function getAllSettings() {
+  return new Promise((resolve, reject) => {
+    const store = dbInstance
+      .transaction("keyValue", "readonly")
+      .objectStore("keyValue");
+
+    const request = store.getAll();
+
+    request.onsuccess = () => resolve(request.result || []);
+    request.onerror = () => reject("Failed to fetch keyValue");
+  });
+}
+
+
 /* -----------------------------
    EXPORT API (GLOBAL)
 ------------------------------*/
@@ -240,8 +473,19 @@ window.db = {
   // categories
   addCategory,
   getCategories,
+  deleteCategory,
 
   // accounts
   addAccount,
-  getAccounts
+  getAccounts,
+  deleteAccount,
+
+  addSyncEvent,
+  getUnsyncedEvents,
+  markEventsSynced,
+  deleteAllEvents,
+  getAllEvents,
+  setSetting,
+  getSetting,
+  getAllSettings
 };

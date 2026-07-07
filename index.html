@@ -1,7 +1,18 @@
 <!DOCTYPE html>
 <html>
 <head>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>money-manager</title>
+
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="default">
+	<meta name="apple-mobile-web-app-title" content="Money Manager">
+
+	<link rel="manifest" href="manifest.json">
+	<meta name="theme-color" content="#1976d2">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 	<script type="text/javascript" src="./constants.js"></script>
 	<script type="text/javascript" src="db.js"></script>
 	<script type="text/javascript" src="./app.js"></script>
@@ -12,27 +23,27 @@
   <!-- Pages -->
   <div id="home" class="page">
   	<div class="monthNavigation">
-  		<button class="monthNavigationContent" onclick="client.monthChanged(-1)">prev</button>
-  		<span class="monthNavigationContent" id="currMonthYear">MMM,yyyy</span>
-  		<button class="monthNavigationContent" onclick="client.monthChanged(1)">next</button>
+  		<button class="monthNavigationContent buttonNav" onclick="client.monthChanged(-1)">prev</button>
+  		<span class="monthNavigationContent currMonthYear" id="currMonthYear">MMM,yyyy</span>
+  		<button class="monthNavigationContent buttonNav" onclick="client.monthChanged(1)">next</button>
   	</div>
   	<div class="expenseSummary">
-  		<div class="expenseSummaryContent">
+  		<div class="expenseSummaryContent incomeSummaryDiv">
   			<span>Income</span>
   			<span class="incomeSummaryValue">0</span>
   		</div>
-  		<div class="expenseSummaryContent">
+  		<div class="expenseSummaryContent expenseSummaryDiv">
   			<span>Expense</span>
   			<span class="expenseSummaryValue">0</span>
   		</div>
-  		<div class="expenseSummaryContent">
+  		<div class="expenseSummaryContent totalSummaryDiv">
 	  		<span>Total</span>
 	  		<span class="totalSummaryValue">0</span>
   		</div>
   	</div>
   	<div id="expenseList"></div>
 
-  	<button class="floatingButton" onclick="client.toggleBottomSheet(true)">+</button>
+  	<button class="floatingButton" onclick="client.addExpenseButtonClicked()">+</button>
 
   	<div id="bottomSheet" class="bottomSheet">
 	  <div class="sheetHandle"></div>
@@ -65,11 +76,13 @@
 				</div>
 				<div>
 					<label>Account:</label>
-					<input type="text" name="account">
+					<select id="accountSelect"></select>
+					<!-- <input type="text" name="account"> -->
 				</div>
 				<div>
 					<label>Category:</label>
-					<input type="text" name="category">
+					<select id="categorySelect"></select>
+					<!-- <input type="text" name="category"> -->
 				</div>
 				<div>
 					<label>Note:</label>
@@ -87,25 +100,164 @@
 
   </div>
   <div id="stats" class="page" style="display:none">
-  	stats content
+  	<div class="stats">
+
+		<div class="monthNavigation">
+			<button class="monthNavigationContent buttonNav" onclick="client.monthChanged(-1, 'stats')">prev</button>
+			<span class="monthNavigationContent currMonthYear" id="currMonthYear">MMM,yyyy</span>
+			<button class="monthNavigationContent buttonNav" onclick="client.monthChanged(1, 'stats')">next</button>
+		</div>
+
+		<div class="tile-group" id="groupBy">
+			<button class="tile active" data-value="category">Category</button>
+			<button class="tile" data-value="account">Account</button>
+		</div>
+
+		<div class="tile-group" id="type">
+			<button class="tile active" data-value="expense">Expense</button>
+			<button class="tile" data-value="income">Income</button>
+		</div>
+		<div class="chartContainer">
+		<div class="chart-card">
+			<canvas id="pieChart"></canvas>
+		</div>
+
+		<div class="chart-card">
+			<canvas id="barChart"></canvas>
+		</div>
+
+		<div id="statsList" class="stats-list"></div>
+		</div>
+
+	</div>
   </div>
   <div id="budget" class="page" style="display:none">
   	budget content
   </div>
   <div id="settings" class="page" style="display:none">
-  	settings content
+	<span class="settingsOption" onclick="client.loadSettings('accountsSettings')">Accounts</span>
+	<span class="settingsOption" onclick="client.loadSettings('categoriesSettings')">Categories</span>
+	<span class="settingsOption" onclick="client.loadSettings('alertSettings')">Alerts</span>
+	<span class="settingsOption" onclick="client.loadSettings('syncServerSettings')">Sync Server</span>
   </div>
+  <div class="settingsPageDetails">
+	<div id="syncServerSettings" style="display: none;">
+		
+		<div class="syncServerSettingsPage">
+			<div class="topBarNavigation" onclick="client.showPage(constants.NAV_PAGE_SETTINGS)">back</div>
+			<div>
+				<div>
+					<label>Sync Server</label>
+					<input type="text" id="syncServerInput"/>
+				</div>
+
+				<div>
+					<label>Device ID</label>
+					<input type="text" id="deviceId">
+				</div>
+				
+				
+				<button onclick="client.saveSettings()">Submit</button>
+			</div>
+		</div>
+
+		<div>
+			<button onclick="client.syncData()" style="width:100%">Sync Data</button>
+		</div>
+	</div>
+	<div id="alertSettings"></div>
+	<div id="categoriesSettings">
+		<div class="categoryPage">
+			<div id="categoriesList" class="category-list">
+
+			</div>
+			<div class="addCategory">
+				<button onclick="client.toggleCategoryCreationPage()">Add Category</button>
+			</div>
+		</div>
+	</div>
+	<div id="accountsSettings">
+		<div class="accountsPage">
+			<div id="accountsList" class="account-list">
+
+			</div>
+			<div class="addAccount">
+				<button onclick="client.toggleAccountCreationPage()">Add Account</button>
+			</div>
+		</div>
+	</div>
+	
+  </div>
+  	
 
   <!-- GLOBAL Bottom Navigation -->
   <div id="bottomNav">
     <button class="bottomNavContent" onclick="client.showPage(constants.NAV_PAGE_HOME)">Home</button>
-    <button class="bottomNavContent" onclick="client.showPage(constants.NAV_PAGE_STATS)">Stats</button>
+    <button class="bottomNavContent" onclick="client.showPage(constants.NAV_PAGE_STATS, {year: new Date().getFullYear(), month:new Date().getMonth()})">Stats</button>
     <button class="bottomNavContent" onclick="client.showPage(constants.NAV_PAGE_BUDGET)">Budget</button>
     <button class="bottomNavContent" onclick="client.showPage(constants.NAV_PAGE_SETTINGS)">Settings</button>
   </div>
 
+  <!-- Modal Overlay -->
+<div class="modal-overlay" id="accountModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Account</h2>
+            <button class="close-btn" onclick="client.closeAccountPopup()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+            <input
+                type="text"
+                placeholder="Enter account name"
+                id="accountName"
+            />
+			<input style="display: none;"
+                type="text"
+                id="accountId"
+            />
+        </div>
+
+        <div class="modal-footer">
+            <button class="ok-btn" onclick="client.addAccount()">OK</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="categoryModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Category</h2>
+            <button class="close-btn" onclick="client.closeCategoryPopup()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+            <input
+                type="text"
+                placeholder="Enter category name"
+                id="categoryName"
+            />
+			<select id="categoryType">
+				<option>Expense</option>
+				<option>Income</option>
+			</select>
+			<input style="display: none;"
+                type="text"
+                id="categoryId"
+            />
+        </div>
+
+        <div class="modal-footer">
+            <button class="ok-btn" onclick="client.addCategory()">OK</button>
+        </div>
+    </div>
+</div>
+
   <script>
   	window.onload = async function () {
+  		if ("serviceWorker" in navigator) {
+		  navigator.serviceWorker.register("./sw.js");
+		}
   		await db.init();
   		client.init();
 	};

@@ -14,6 +14,15 @@ state.stats.type="expense";
 client.pieChart = null;
 client.barChart = null;
 
+const chartColors = [
+		"#d286e0",
+		"#d7b961",
+		"#d6625a",
+        "#94ee97",
+        "#7ab3e2",
+        "#e9b870"
+    ];
+
 // const pieCanvas = document.getElementById("pieChart");
 // const barCanvas = document.getElementById("barChart");
 // const statsList = document.getElementById("statsList");
@@ -29,6 +38,22 @@ client.init = function()
 			client.onTransactionTypeChange(this.value);
 		});
 	});
+
+	document.querySelectorAll('input[name="alertType"]').forEach(radio => {
+		radio.addEventListener("change", function () {
+			console.log(this.value);
+			client.onAlertTransactionTypeChange(this.value);
+		});
+	});
+
+	document.querySelectorAll('input[name="budgetType"]').forEach(radio => {
+		radio.addEventListener("change", function () {
+			console.log(this.value);
+			client.onBudgetTransactionTypeChange(this.value);
+		});
+	});
+
+	
 
 	document.addEventListener("click", function(e) {
 	  const sheet = document.getElementById("bottomSheet");
@@ -94,7 +119,7 @@ client.addExpenseButtonClicked = function()
 	client.toggleBottomSheet(true);
 }
 
-client.preInitShowPage = function()
+client.preInitShowPage = function(pageId)
 {
 	document.getElementById('settings').style.display = 'none';
 	const children = document.querySelector(".settingsPageDetails").children;
@@ -102,12 +127,23 @@ client.preInitShowPage = function()
 	for (const child of children) {
 		child.style.display = "none";
 	}
+
+	client.setActiveTab(pageId);
 	// document.getElementById(settingsId).style.display = "flex";
+}
+
+client.setActiveTab = function(pageId)
+{
+	document.querySelectorAll("#bottomNav .activeTab").forEach(el => {
+		el.classList.remove("activeTab");
+	});
+
+	document.getElementById("tab_"+pageId).classList.add("activeTab");
 }
 
 client.showPage = function(pageId, data)
 {
-	client.preInitShowPage();
+	client.preInitShowPage(pageId);
 	document.querySelectorAll("div.page").forEach(page => {
 	    page.style.display = "none";
 	});
@@ -122,7 +158,6 @@ app.loadPage = function(pageId, data)
 {
 	if(pageId === constants.NAV_PAGE_HOME)
 	{
-		console.log(data);
 		app.loadHomePage(data);
 	}
 	else if(pageId === constants.NAV_PAGE_SETTINGS)
@@ -133,6 +168,25 @@ app.loadPage = function(pageId, data)
 	{
 		app.loadStatsPage(data);
 	}
+	else if(pageId === constants.NAV_PAGE_BUDGET)
+	{
+		app.loadBudgetPage(data);
+	}
+}
+
+app.loadBudgetPage = function()
+{
+	Promise.all([db.getBudgets(), db.getTransactionsByMonth(new Date().getFullYear(), new Date().getMonth())])
+	.then(function(data)
+	{
+		state.budgets = data[0];
+		client.renderBudgetsList(state.budgets, app.grouped(data[1]));
+	})
+	// db.getBudgets().then(function(data){
+	// 	state.budgets = data;
+	// 	console.log(data);
+	// 	client.renderBudgets(data);
+	// })
 }
 
 app.loadSettingsPage = function(data)
@@ -175,7 +229,6 @@ app.grouped = function (transactions) {
 
   for (const tx of transactions) {
     const d = new Date(tx.date);
-
     const dateKey = d.toDateString();
 
     if (!map[dateKey]) {
@@ -195,7 +248,9 @@ app.grouped = function (transactions) {
       account: tx.account,
       amount: tx.amount,
       id: tx.id,
-      date: tx.date // keep for sorting
+      date: tx.date,
+      addedtime: tx.addedtime,
+      type: tx.type
     });
 
     const amount = Number(tx.amount);
@@ -207,12 +262,62 @@ app.grouped = function (transactions) {
     }
   }
 
+  // Sort transactions inside each group
   Object.values(map).forEach(group => {
-    group.transactions.sort((a, b) => b.date - a.date);
+    group.transactions.sort(
+      (a, b) => new Date(b.addedtime) - new Date(a.addedtime)
+    );
   });
 
-  return Object.values(map);
+  // Sort groups by date descending
+  return Object.entries(map)
+    .sort((a, b) => new Date(b[0]) - new Date(a[0]))
+    .map(([, group]) => group);
 };
+
+// app.grouped = function (transactions) {
+//   const map = {};
+
+//   for (const tx of transactions) {
+//     const d = new Date(tx.date);
+
+//     const dateKey = d.toDateString();
+
+//     if (!map[dateKey]) {
+//       map[dateKey] = {
+//         date: client.formatDate(d),
+//         incomeTotal: 0,
+//         expenseTotal: 0,
+//         transactions: []
+//       };
+//     }
+
+//     const group = map[dateKey];
+
+//     group.transactions.push({
+//       category: tx.category,
+//       description: tx.description,
+//       account: tx.account,
+//       amount: tx.amount,
+//       id: tx.id,
+//       date: tx.date // keep for sorting
+//     });
+
+//     const amount = Number(tx.amount);
+
+//     if (tx.type === "income") {
+//       group.incomeTotal += amount;
+//     } else {
+//       group.expenseTotal += amount;
+//     }
+//   }
+
+//   Object.values(map).forEach(group => {
+//     group.transactions.sort((a, b) => b.date - a.date);
+//   });
+
+//   return Object.values(map);
+// };
 
 app.loadHomePageData = async function(data)
 {
@@ -310,6 +415,9 @@ client.createExpenseItemGroup = function (data) {
   const header = document.createElement("div");
   header.className = "expenseItemGroupHeader";
 
+  const incomeExpenseValues = document.createElement("div");
+  incomeExpenseValues.className = "amountValuesHeader"
+
   const date = document.createElement("span");
   date.className = "expenseGroupDate expenseItemGroupHeaderContents";
   date.textContent = data.date;
@@ -323,8 +431,11 @@ client.createExpenseItemGroup = function (data) {
   expense.textContent = data.expenseTotal;
 
   header.appendChild(date);
-  header.appendChild(income);
-  header.appendChild(expense);
+  incomeExpenseValues.appendChild(income);
+  incomeExpenseValues.appendChild(expense);
+  header.append(incomeExpenseValues);
+//   header.appendChild(income);
+//   header.appendChild(expense);
 
   // Content container
   const content = document.createElement("div");
@@ -347,9 +458,9 @@ client.getToday = function()
 	return new Date().toISOString().split("T")[0];
 }
 
-client.initAccountsDropdown = function()
+client.initAccountsDropdown = function(id="accountSelect")
 {
-	var select = document.getElementById("accountSelect");
+	var select = document.getElementById(id);
 
 	select.innerHTML = '<option value="">Select an account</option>';
 
@@ -360,9 +471,9 @@ client.initAccountsDropdown = function()
 		select.appendChild(option);
 	});
 }
-client.initCategoriesDropdown = function(type)
+client.initCategoriesDropdown = function(type, id="categorySelect")
 {
-	var select = document.getElementById("categorySelect");
+	var select = document.getElementById(id);
 
 	select.innerHTML = '<option value="">Select an category</option>';
 
@@ -370,6 +481,34 @@ client.initCategoriesDropdown = function(type)
 		const option = document.createElement("option");
 		option.value = category.id;
 		option.textContent = category.name;
+		select.appendChild(option);
+	});
+}
+
+client.initCategoriesDropdownBudget = function(type, id="categorySelect")
+{
+	var select = document.getElementById(id);
+
+	select.innerHTML = '<option value="">Select an category</option>';
+
+	client.getCategoriesByType(type).forEach(category => {
+		const option = document.createElement("option");
+		option.value = category.id;
+		option.textContent = category.name;
+		select.appendChild(option);
+	});
+}
+
+client.initAccountsDropdownBudget = function(id="accountSelect")
+{
+	var select = document.getElementById(id);
+
+	select.innerHTML = '<option value="">Select an account</option>';
+
+	state.accounts.forEach(account => {
+		const option = document.createElement("option");
+		option.value = account.id;
+		option.textContent = account.name;
 		select.appendChild(option);
 	});
 }
@@ -433,7 +572,7 @@ client.createExpenseItemContent = function(data)
 
 	  const category = document.createElement("span");
 	  category.className = "expenseItemContentCategory";
-	  category.textContent = client.getItemById(state.categories, data.category).name;
+	  category.textContent = client.getItemById(state.categories, data.category)?.name;
 
 	  const description = document.createElement("span");
 	  description.className = "expenseItemContentDescription";
@@ -441,16 +580,26 @@ client.createExpenseItemContent = function(data)
 
 	  const account = document.createElement("span");
 	  account.className = "expenseItemContentAccount";
-	  account.textContent = client.getItemById(state.accounts, data.account).name;
+	  account.textContent = client.getItemById(state.accounts, data.account)?.name;
 
 	  const value = document.createElement("span");
 	  value.className = "expenseItemContentValue";
+	  if(data.type === "expense")
+	  {
+		value.classList.add("expenseItem")
+	  }
+	  else{
+		value.classList.add("incomeItem")
+	  }
 	  value.textContent = data.amount;
 
 	  // build structure
 	  top.appendChild(category);
-	  top.appendChild(description);
-	  top.appendChild(account);
+	  const group2 = document.createElement("div");
+	  group2.className = "account-note";
+	  group2.appendChild(description);
+	  group2.appendChild(account);
+	  top.appendChild(group2);
 
 	  wrapper.appendChild(top);
 	  wrapper.appendChild(value);
@@ -529,7 +678,7 @@ client.resetTransactionPage = function()
 	const formEl = document.getElementById("transactionForm");
 
 	formEl.querySelector('input[name="date"]').value = client.getToday();
-	formEl.querySelector('input[name="amount"]').value = 0;
+	formEl.querySelector('input[name="amount"]').value = "";
 	formEl.querySelector('#accountSelect').value = "";
 	formEl.querySelector('#categorySelect').value = "";
 	formEl.querySelector('input[name="description"]').value = "";
@@ -664,6 +813,7 @@ app.editTransaction = function(transaction, addAnother, source="UI")
 
 app.addTransaction = function(transaction, addAnother, source="UI")
 {
+	transaction.addedtime = Date.now()
 	return db.addTransaction(transaction).then(function(data)
 		{
 			
@@ -929,6 +1079,18 @@ client.loadSettings = function(settingsId)
 			client.renderCategories(data);
 		})
 	}
+	else if(settingsId = "alertSettings")
+	{
+		Promise.all([db.getAlerts(), db.getBudgets()])
+		.then(function(data)
+		{
+			state.alerts = data[0];
+			client.renderAlerts(data[0]);
+			state.budgets = data[1];
+			client.renderBudgets(data[1]);
+		})
+
+	}
 	
 
 }
@@ -952,13 +1114,17 @@ app.getStats = function(transactions, { groupBy, type }) {
 
 	if(groupBy == "category")
 	{
-		key = client.getItemById(state.categories, key).name;
+		key = client.getItemById(state.categories, key)?.name;
 	}
 	else
 	{
-		key = client.getItemById(state.accounts, key).name;
+		key = client.getItemById(state.accounts, key)?.name;
 	}
 
+	if(!key)
+	{
+		continue;
+	}
     if (!groups[key]) {
       groups[key] = {
         label: key,
@@ -1070,8 +1236,8 @@ client.showTransactions = function(transactions) {
 			month: "short",
 			year: "numeric"
 		});
-		t.account = client.getItemById(state.accounts, t.account).name;
-		t.category = client.getItemById(state.categories, t.category).name;
+		t.account = client.getItemById(state.accounts, t.account)?.name;
+		t.category = client.getItemById(state.categories, t.category)?.name;
 
         rows += `
             <div class="transaction-popup-row">
@@ -1134,12 +1300,16 @@ client.renderPie = function(stats){
         client.pieChart.destroy();
 
 	
+
+	
     client.pieChart=new Chart(document.getElementById("pieChart"),{
         type:"pie",
         data:{
             labels,
             datasets:[{
-                data:values
+                data:values,
+				backgroundColor: chartColors.slice(0, values.length)
+
             }]
         },
         options:{
@@ -1166,7 +1336,8 @@ client.renderBar = function(stats){
         data:{
             labels,
             datasets:[{
-                data:values
+                data:values,
+				backgroundColor: chartColors.slice(0, values.length)
             }]
         },
         options:{
@@ -1257,7 +1428,7 @@ client.renderAccounts = function(accountList) {
 
             <span class="account-name">${account.name}</span>
 
-            <button onclick='client.onEditAccount(${JSON.stringify(account)})'>
+            <button class="editButton" onclick='client.onEditAccount(${JSON.stringify(account)})'>
 				Edit
 			</button>
         </div>
@@ -1357,7 +1528,7 @@ client.renderCategories = function(categoryList) {
 
             <span class="category-name">${category.name}</span>
 
-			<span class="category-type">${category.type}</span>
+			<span class="category-type category-type-${category.type.toLowerCase()}">${category.type}</span>
 
             <button class='editCategoryButton' onclick='client.onEditCategory(${JSON.stringify(category)})'>
 				Edit
@@ -1424,4 +1595,340 @@ client.toggleCategoryCreationPage = function(open = true, category = null)
 		document.getElementById("categoryModal").style.display = "none";
 	}
 	
+}
+
+client.toggleSection = function(header) {
+  const content = header.nextElementSibling;
+  const arrow = header.querySelector(".arrow");
+
+  content.classList.toggle("hide");
+  arrow.classList.toggle("rotate");
+}
+
+client.initAlertYear = function()
+{
+	const yearSelect = document.getElementById("year-alert-form-select");
+
+	const currentYear = 2026;
+	const totalYears = 100;
+
+	for (let i = 0; i < totalYears; i++) {
+		const year = currentYear + i;
+
+		const option = document.createElement("option");
+		option.value = year;
+		option.textContent = year;
+
+		yearSelect.appendChild(option);
+	}
+}
+
+client.addAlert = function()
+{
+	client.initCategoriesDropdown("Expense", "alert-form-select-type")
+	client.initAlertYear(100);
+	client.openAlertModal();
+}
+
+client.openAlertModal = function(){
+  document.getElementById("alertModal").style.display = "flex";
+}
+client.closeAlertModal = function(){
+  document.getElementById("alertModal").style.display = "none";
+}
+
+client.onAlertTransactionTypeChange = function(type)
+{
+	if(type == "category")
+	{
+		client.initCategoriesDropdown("Expense", "alert-form-select-type")
+	}
+	else{
+		client.initAccountsDropdown("alert-form-select-type")
+	}
+	
+}
+
+client.onBudgetTransactionTypeChange = function(type)
+{
+	if(type == "category")
+	{
+		client.initCategoriesDropdownBudget("Expense", "budget-form-select-type")
+	}
+	else{
+		client.initAccountsDropdownBudget("budget-form-select-type")
+	}
+	
+}
+
+client.getAlertData = function()
+{
+	var alertName = document.getElementById("alertName").value;
+	var type = document.querySelector('input[name="alertType"]:checked')?.value;
+	var typeValue = document.getElementById("alert-form-select-type").value;
+	var amount = document.getElementById("alert-amount").value;
+	var comp = document.getElementById("alert-form-select-comp").value;
+	var priority = document.querySelector('input[name="priority"]:checked')?.value;
+	var month = document.getElementById("month-alert-form-select").value;
+	var year = document.getElementById("year-alert-form-select").value;
+
+	return {
+		name: alertName,
+		type: type,
+		value: typeValue,
+		amount: amount,
+		comparator: comp,
+		priority: priority,
+		month: month,
+		year: year,
+		id: app.getUUID()
+	}
+
+}
+client.validateAlert = function(data)
+{
+	return true;
+}
+
+client.saveAlert = async function()
+{
+	var data = client.getAlertData();
+	var isValid = client.validateAlert(data);
+	if(!isValid)
+	{
+		client.toast("Invalid alert settings");
+	}
+	await db.addAlert(data);
+	client.toast("Alert saved");
+	client.closeAlertModal();
+	client.loadSettings("alertSettings");
+
+}
+
+
+client.renderAlerts = function(alerts) {
+    const container = document.querySelector(".section-alerts");
+
+    // Clear existing alerts
+    container.innerHTML = "";
+
+    alerts.forEach(alert => {
+        const alertDiv = document.createElement("div");
+        alertDiv.className = "alert-item";
+        alertDiv.dataset.id = alert.id;
+		console.log(alert)
+		var list = alert.type == "category" ? state.categories : state.accounts;
+		alert.value = client.getItemById(list, alert.value)?.name;
+        alertDiv.innerHTML = `
+			<span class='alert-delete-button' onclick='client.deleteAlert(this)' id='${alert.id}'>[X]</span>
+            <span>${alert.name}</span>
+            <span class='alert-display-conditions'> ${alert.value} ${alert.comparator} ${alert.amount} </span>
+            <span>${alert.priority}</span>
+			<input type="checkbox" class='alert-enabled' onchange='client.enableAlert(this)' data-id='${alert.id}' ${alert.enabled ? 'checked' : ''}>
+        `;
+
+        container.appendChild(alertDiv);
+    });
+}
+
+client.enableAlert = function(target)
+{
+	var id = target.getAttribute("data-id");
+	var enabled = target.checked;
+	console.log(enabled);
+	var alertData = client.getItemById(state.alerts, id)
+	alertData.enabled = enabled;
+	db.addAlert(alertData).then(function(){
+		client.toast("Alert has been " + (enabled ? "enabled" : "disabled"));
+		client.loadSettings("alertSettings");
+	})
+}
+
+
+client.enableBudgetAlert = function(target)
+{
+	var id = target.getAttribute("data-id");
+	var enabled = target.checked;
+	console.log(enabled);
+	var budgetData = client.getItemById(state.budgets, id)
+	budgetData.enabled = enabled;
+	db.addBudget(budgetData).then(function(){
+		client.toast("Budget has been " + (enabled ? "enabled" : "disabled"));
+		client.loadSettings("alertSettings");
+	})
+}
+
+
+client.deleteAlert = function(target)
+{
+	var alertID = target.getAttribute("id");
+	db.deleteAlert(alertID).then(function(){
+		client.toast("Alert deleted");
+		client.loadSettings("alertSettings")
+	})
+}
+
+
+client.addBudget = function()
+{
+	client.initCategoriesDropdownBudget("Expense", "budget-form-select-type")
+	client.openBudgetModal();
+}
+
+client.openBudgetModal = function(){
+  document.getElementById("budgetModal").style.display = "flex";
+}
+client.closeBudgetModal = function(){
+  document.getElementById("budgetModal").style.display = "none";
+}
+
+client.onBudgetransactionTypeChange = function(type)
+{
+	if(type == "category")
+	{
+		client.initCategoriesDropdownBudget("Expense", "budget-form-select-type")
+	}
+	else{
+		client.initAccountsDropdownBudget("budget-form-select-type")
+	}
+	
+}
+
+client.getBudgetData = function()
+{
+	var budgetName = document.getElementById("budgetName").value;
+	var type = document.querySelector('input[name="budgetType"]:checked')?.value;
+	var typeValue = document.getElementById("budget-form-select-type").value;
+	var amount = document.getElementById("budget-amount").value;
+	var comp = ">=";
+	var priority = "Critical"
+
+	return {
+		name: budgetName,
+		type: type,
+		value: typeValue,
+		amount: amount,
+		comparator: comp,
+		priority: priority,
+		month: null,
+		year: null,
+		enabled: true,
+		id: app.getUUID()
+	}
+
+}
+client.validateBudget = function(data)
+{
+	return true;
+}
+
+client.saveBudget = async function()
+{
+	var data = client.getBudgetData();
+	var isValid = client.validateBudget(data);
+	if(!isValid)
+	{
+		client.toast("Invalid budget settings");
+	}
+	await db.addBudget(data);
+	client.toast("Budget saved");
+	client.closeBudgetModal();
+	app.loadPage("budget");
+
+}
+
+client.deleteBudget = function(target)
+{
+	var budgetID = target.getAttribute("id");
+	db.deleteBudget(budgetID).then(function(){
+		client.toast("budget deleted");
+		app.loadPage("budget");
+	})
+}
+
+
+client.renderBudgets = function(budgets) {
+    const container = document.querySelector(".section-budgets");
+
+    // Clear existing budgets
+    container.innerHTML = "";
+
+    budgets.forEach(budget => {
+        const budgetDiv = document.createElement("div");
+        budgetDiv.className = "budget-item";
+        budgetDiv.dataset.id = budget.id;
+		console.log(budget)
+		var list = budget.type == "category" ? state.categories : state.accounts;
+		budget.value = client.getItemById(list, budget.value)?.name;
+        budgetDiv.innerHTML = `
+            <span>${budget.name}</span>
+			<span>${budget.amount}</span>
+			<input type="checkbox" class='budget-enabled' onchange='client.enableBudgetAlert(this)' data-id='${budget.id}' ${budget.enabled ? 'checked' : ''}>
+        `;
+
+        container.appendChild(budgetDiv);
+    });
+}
+
+client.renderBudgetsList = function(budgets, transactions)
+{
+	const container = document.querySelector(".budgets-list");
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    budgets.forEach(budget => {
+
+        let spent = 0;
+
+        transactions.forEach(group => {
+            group.transactions.forEach(tx => {
+
+				if(tx.type === 'expense')
+				{
+					if (budget.type === "account" && tx.account === budget.value) {
+						spent += Number(tx.amount);
+					}
+
+					if (budget.type === "category" && tx.category === budget.value) {
+						spent += Number(tx.amount);
+					}
+				}
+                
+
+            });
+        });
+
+		console.log(spent);
+
+        const limit = Number(budget.amount);
+        const percent = limit > 0 ? Math.min((spent / limit) * 100, 100) : 0;
+
+        const row = document.createElement("div");
+        row.className = "budget-card";
+		var typeValue = client.getItemById(budget.type === 'account' ? state.accounts : state.categories, budget.value)?.name;
+
+        row.innerHTML = `
+            <div class="budget-top">
+                <div class="budget-info">
+                    <div class="budget-name">${budget.name}</div>
+                    <div class="budget-type">Type: ${budget.type} [ ${typeValue} ]</div>
+                </div>
+
+                <div class="budget-limit">${limit}</div>
+				<span onclick='client.deleteBudget(this)' id='${budget.id}'> [X] </span>
+            </div>
+
+            <div class="budget-spent">
+                Spent: ${spent} / ${limit}
+            </div>
+
+            <div class="budget-progress">
+                <div class="budget-progress-red" style="width:${percent}%"></div>
+            </div>
+        `;
+
+        container.appendChild(row);
+    });
+
 }

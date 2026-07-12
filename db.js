@@ -1,7 +1,7 @@
 // db.js
 
 const DB_NAME = "budget_app";
-const DB_VERSION = 8;
+const DB_VERSION = 10;
 
 let dbInstance = null;
 
@@ -60,15 +60,20 @@ function init() {
         const settingsStore = db.createObjectStore("keyValue", {
           keyPath: "key"
         });
-
-        // settingsStore.createIndex("key", "key", { unique: true });
       }
-      // else{
-      //   const settingsStore = event.target.transaction.objectStore("settings");
-      //   if (!settingsStore.indexNames.contains("key")) {
-      //     settingsStore.createIndex("key", "key", { unique: true });
-      //   }
-      // }
+
+      if (!db.objectStoreNames.contains("alerts")) {
+        const settingsStore = db.createObjectStore("alerts", {
+          keyPath: "id"
+        });
+      }
+
+      if (!db.objectStoreNames.contains("budgets")) {
+        const settingsStore = db.createObjectStore("budgets", {
+          keyPath: "id"
+        });
+      }
+      
     };
 
     request.onsuccess = (event) => {
@@ -106,6 +111,104 @@ function addTransaction(tx) {
     };
 
     request.onerror = () => reject("Failed to add transaction");
+  });
+}
+
+function addAlert(alertData) {
+  return new Promise((resolve, reject) => {
+
+    const store = dbInstance
+      .transaction("alerts", "readwrite")
+      .objectStore("alerts");
+
+    const request = store.put(alertData);
+
+    request.onsuccess = function (event) {
+
+      resolve(event);
+    };
+
+    request.onerror = () => reject("Failed to add transaction");
+  });
+}
+
+function getAlerts() {
+  return new Promise((resolve, reject) => {
+    const store = dbInstance
+      .transaction("alerts", "readonly")
+      .objectStore("alerts");
+
+    const request = store.getAll();
+
+    request.onsuccess = () => resolve(request.result || []);
+    request.onerror = () => reject("Failed to fetch transactions");
+  });
+}
+
+function deleteAlert(id) {
+  return new Promise((resolve, reject) => {
+    const store = dbInstance
+      .transaction("alerts", "readwrite")
+      .objectStore("alerts");
+
+    const request = store.delete(id);
+
+    request.onsuccess = function (event) {
+
+      resolve(event);
+    };
+
+    // request.onsuccess = () => resolve(true);
+    request.onerror = () => reject("Failed to delete Alert");
+  });
+}
+
+function deleteBudget(id) {
+  return new Promise((resolve, reject) => {
+    const store = dbInstance
+      .transaction("budgets", "readwrite")
+      .objectStore("budgets");
+
+    const request = store.delete(id);
+
+    request.onsuccess = function (event) {
+
+      resolve(event);
+    };
+
+    // request.onsuccess = () => resolve(true);
+    request.onerror = () => reject("Failed to delete budget");
+  });
+}
+
+function addBudget(budgetData) {
+  return new Promise((resolve, reject) => {
+
+    const store = dbInstance
+      .transaction("budgets", "readwrite")
+      .objectStore("budgets");
+
+    const request = store.put(budgetData);
+
+    request.onsuccess = function (event) {
+
+      resolve(event);
+    };
+
+    request.onerror = () => reject("Failed to add transaction");
+  });
+}
+
+function getBudgets() {
+  return new Promise((resolve, reject) => {
+    const store = dbInstance
+      .transaction("budgets", "readonly")
+      .objectStore("budgets");
+
+    const request = store.getAll();
+
+    request.onsuccess = () => resolve(request.result || []);
+    request.onerror = () => reject("Failed to fetch transactions");
   });
 }
 
@@ -172,14 +275,16 @@ function getTransactionsByMonth(year, month) {
     request.onsuccess = () => {
       const all = request.result || [];
 
-      const filtered = all.filter(tx => {
-        const d = new Date(tx.date);
+      const filtered = all
+        .filter(tx => {
+          const d = new Date(tx.date);
 
-        return (
-          d.getFullYear() === year &&
-          d.getMonth() === month
-        );
-      });
+          return (
+            d.getFullYear() === year &&
+            d.getMonth() === month
+          );
+        })
+        .sort((a, b) => b.addedTime - a.addedTime); // Descending
 
       resolve(filtered);
     };
@@ -479,6 +584,15 @@ window.db = {
   addAccount,
   getAccounts,
   deleteAccount,
+
+  addAlert,
+  getAlerts,
+  deleteAlert,
+
+  addBudget,
+  getBudgets,
+  deleteBudget,
+
 
   addSyncEvent,
   getUnsyncedEvents,

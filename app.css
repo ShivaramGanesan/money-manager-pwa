@@ -37,12 +37,16 @@ html, body {
 {
 	overflow: scroll;
 	/*height: 100%;*/
-	border: solid 1px;
+	/* border: solid 1px; */
 	flex: 1;              /* THIS is the key */
 	overflow-y: auto;
 	padding: 10px;
-	margin:20px;
-	margin-bottom: 180px;
+	margin:10px;
+	margin-bottom: 100px;
+  border-radius: 20px;
+  background-color: #e3dcdc;
+
+
 }
 
 #bottomNav {
@@ -63,10 +67,20 @@ html, body {
   padding: 20px;
 }
 .bottomNavContent{
-	flex: 1;              /* each takes equal width */
+	  flex: 1;              /* each takes equal width */
   	text-align: center;  /* optional: center text */
   	padding: 12px 0;  
-  	border: solid 1px;   /* optional spacing */
+  	border: none;
+    background: none;
+    font-weight: bold;
+}
+
+.activeTab
+{
+  background-color: #87afff;
+    border-radius: 10px;
+    color: white;
+    font-weight: bold;
 }
 
 .monthNavigation
@@ -85,26 +99,38 @@ html, body {
 
 }
 
+.expenseItemContentDescription
+{
+  font-weight: bold;
+}
+
 .expenseItemGroup
 {
-	border-bottom: solid 1px;
+	border-bottom: solid 1px rgba(0,0,0,0.2);
     padding: 20px;
+    margin: 5px;
+    border-radius: 20px;
+    background-color: white;
+    
     /* border-radius: 20px; */
 }
 .expenseItemGroupHeader
 {
 	display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
 }
 .expenseItemGroupHeaderContents
 {
-	flex: 1;
+	/* flex: 1; */
 	text-align: center;
 }
 .contentsParent{
 	display: flex;
-    flex-direction: column;
+    flex-direction: row;
     margin-bottom: 20px;
     flex: 1;
+    gap: 40px;
 }
 .expenseItemContent
 {
@@ -116,8 +142,8 @@ html, body {
   bottom: 20px;
   right: 20px;
 
-  width: 80px;
-  height: 80px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
 
   border: none;
@@ -131,8 +157,8 @@ html, body {
 
   box-shadow: 0 4px 10px #619c61;
   /*z-index: 999;*/
-  bottom: 120px; /* above bottom nav if you have one */
-  right: 60px;
+  bottom: 150px; /* above bottom nav if you have one */
+  right: 20px;
 
 }
 
@@ -171,7 +197,45 @@ html, body {
   margin: 10px auto;
 }
 
+.expenseGroupDate{
+    font-weight: bold;
+    font-size: 20px;
+    color: #545454;
+}
 
+.incomeItem
+{
+  color: #619c61;
+}
+
+.expenseItem
+{
+  color: #bc4646;
+}
+.expenseGroupIncome{
+  color: #619c61;
+  font-weight: bold;
+  font-size: 20px;
+}
+
+.expenseGroupExpense{
+  color: #bc4646;
+  font-weight: bold;
+  font-size: 20px;
+}
+
+.expenseItemContentCategory{
+  max-width: 40px;
+  word-wrap: break-word;
+  color: gray;
+  font-size: 12px;
+
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 30px;
+  display: block;
+  overflow: hidden;
+}
 
 
 .transactionWindowType {
@@ -199,9 +263,9 @@ html, body {
 }
 
 .transactionWindowType input[type="radio"]:checked + .transactionTypeCard {
-  background: #1976d2;
+  background: #4072a3;
   color: white;
-  border-color: #1976d2;
+  border-color: #4072a3;
 }
 
 .sheetContent
@@ -211,7 +275,7 @@ html, body {
 
 .transactionWindowContent
 {
-	margin:20px;
+	margin:0px;
 }
 
 .transactionWindowForm
@@ -228,20 +292,23 @@ html, body {
 }*/
 
 .transactionWindowForm > div {
-    display: grid;
-    grid-template-columns: 90px 1fr;
+    display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     margin-bottom: 12px;
 }
 
 .transactionWindowForm label {
-    text-align: right;   /* optional */
+    flex: 0 0 65px; /* fixed label width */
+    text-align: right;
     font-weight: 500;
 }
 
-.transactionWindowForm input {
-    width: 100%;
+.transactionWindowForm input,
+.transactionWindowForm select {
+    flex: 1;
+    min-width: 0;
+    height: 28px;
     box-sizing: border-box;
 }
 
@@ -252,18 +319,25 @@ html, body {
 
 .transactionWindowSubmit > button{
 	flex: 1;
+  border-radius: 10px;
 }
+
 
 .transactionDeleteButton{
 	display: none;
+  border: none;
+  background-color: #0056b3;
+  color: white;
 }
 .transactionHeader
 {
 	display: flex;
+  margin-bottom: 20px;
 }
 .transactionHeaderContent
 {
 	flex: 1;
+
 }
 
 .buttonNav{
@@ -273,7 +347,7 @@ html, body {
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
-  background-color: #2f6fed;
+  background-color: #4072a3;
   color: white;
   transition: background-color 0.2s ease, transform 0.1s ease;
 }
@@ -308,6 +382,10 @@ html, body {
 .settingsOption {
     border: solid 1px;
     padding: 20px;
+    border: none;
+  background: #4072a3;
+  border-radius: 10px;
+  color: white;
 }
 
 #syncServerSettings{
@@ -414,10 +492,15 @@ html, body {
     transition:.2s;
 }
 
+.transactionWindowHeader
+{
+  flex: 2;
+}
+
 .tile.active{
-    background:#0077ff;
+    background:#4072a3;
     color:white;
-    border-color:#0077ff;
+    border-color: #4072a3;
 }
 
 .chart-card{
@@ -447,7 +530,7 @@ html, body {
 }
 
 .percent{
-    color:#0077ff;
+    color:#4072a3;
     font-weight:bold;
 }
 
@@ -537,7 +620,7 @@ html, body {
 .transaction-popup-amount{
     text-align:right;
     font-weight:bold;
-    color:#0077ff;
+    color:#4072a3;
 }
 /* overlay - transactions popup ends */
 
@@ -576,7 +659,17 @@ html, body {
 {
   flex: 1;
 }
-
+.addAnotherButton{
+  color: white;
+    border: none;
+    background: #dea53b;
+}
+.saveTransactionButton
+{
+  background: #5bb55b;
+    color: white;
+    border: none;
+}
 .modal-overlay {
     position: fixed;
     inset: 0;
@@ -631,7 +724,7 @@ html, body {
 .modal-body input {
     width: 100%;
     padding: 10px 12px;
-    font-size: 14px;
+    font-size: 16px;
     border: 1px solid #ccc;
     border-radius: 4px;
     box-sizing: border-box;
@@ -646,7 +739,7 @@ html, body {
 
 .ok-btn {
     padding: 8px 18px;
-    background: #0078d4;
+    background: #4072a3;
     color: white;
     border: none;
     border-radius: 4px;
@@ -659,6 +752,8 @@ html, body {
 
 .account-list, .category-list {
     margin-top: 16px;
+    max-height: 500px;
+    overflow: scroll;
 }
 
 .account-row, .category-row{
@@ -713,4 +808,414 @@ html, body {
 {
   height: 40px;
   width: 100%;
+}
+
+.alertPage {
+  width: 100%;
+  max-width: 500px;
+  height: calc(100vh - 60px); /* subtract your nav height */
+
+}
+
+.collapsible-section {
+  border: 1px solid #ddd;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.section-header {
+  background: #4072a3;
+  
+  padding: 12px 16px;
+  cursor: pointer;
+  font-weight: bold;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.section-content {
+  padding: 12px 16px;
+  display: block;
+  background: white;
+  max-height: 500px;
+  overflow: scroll;
+}
+
+.section-content.hide {
+  display: none;
+}
+
+/* .arrow {
+  transition: transform 0.2s ease;
+}
+
+.arrow.rotate {
+  transform: rotate(-180deg);
+} */
+
+.arrow::before {
+    content: "-";
+}
+
+.arrow.rotate::before {
+    content: "+";
+}
+
+/* .add-alert-btn {
+  margin-top: 10px;
+  padding: 10px 18px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+} */
+
+.add-alert-btn {
+    margin-top: auto;      /* Pushes the button to the bottom */
+    width: 100%;
+    display: block;
+    text-align: center;
+    padding: 12px;
+    box-sizing: border-box;
+    height: 45px;
+    
+    color: white;
+    background-color: #5bb55b;
+    border: none;
+}
+
+.alertDataSection
+{
+  overflow: scroll;
+}
+
+.add-alert-btn:hover {
+  background: #0056b3;
+}
+
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  justify-content: center;
+  align-items: center;
+}
+
+.modal {
+  width: 400px;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.modal-header {
+  padding: 15px;
+  font-size: 18px;
+  font-weight: bold;
+  border-bottom: 1px solid #ddd;
+  display:flex;
+  justify-content:space-between;
+}
+
+.close-btn {
+  cursor:pointer;
+  font-size:22px;
+}
+
+.modal-body {
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+
+.form-input,
+.form-select {
+  padding:10px;
+  border:1px solid #ccc;
+  border-radius:5px;
+}
+
+
+.transactionWindowType {
+  display:flex;
+  gap:10px;
+}
+
+
+.transactionWindowType input {
+  display:none;
+}
+
+
+.transactionTypeCard {
+  border:1px solid #ccc;
+  padding:10px 18px;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+
+.transactionWindowType input:checked + .transactionTypeCard {
+  background:#007bff;
+  color:white;
+  border-color:#007bff;
+}
+
+
+.modal-footer {
+  padding:15px;
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  border-top:1px solid #ddd;
+}
+
+
+.cancel-btn,
+.save-btn {
+  padding:10px 20px;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+
+.cancel-btn {
+  background:#ddd;
+}
+
+
+.save-btn {
+  background:#4072a3;
+  color:white;
+}
+
+.month-year-pick
+{
+  display: flex;
+  gap: 20px;
+}
+.month-year-pick-type
+{
+  flex: 1;
+}
+
+select{
+  height: 40px;
+}
+
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
+button{
+  padding: 10px;
+}
+
+.amountValuesHeader
+{
+  display: flex;
+  gap: 20px;
+}
+
+.account-note
+{
+  display: flex;
+  flex-direction: column;
+}
+
+.alert-item{
+  display: flex;
+  gap: 40px;
+  padding: 10px;
+}
+.alert-display-conditions, .budget-display-conditions
+{
+  font-size: 12px;
+}
+
+
+
+.budget-container {
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	padding: 12px;
+	box-sizing: border-box;
+  width: 100%;
+  overflow: scroll;
+}
+
+
+.budget-list {
+	flex: 1;
+	overflow-y: auto;
+	padding-bottom: 10px;
+}
+
+
+.budget-item {
+	background: #ffffff;
+	border-radius: 12px;
+	padding: 16px;
+	margin-bottom: 12px;
+	font-size: 16px;
+  display: flex;
+  gap: 5px;
+  text-align: center;
+}
+
+.budget-item > span{
+  flex:1;
+}
+
+
+.budget-add-section {
+	padding: 12px 0;
+}
+
+
+.add-budget-button {
+	width: 100%;
+	height: 48px;
+	border: none;
+	border-radius: 12px;
+	background: #4072a3;
+	color: white;
+	font-size: 16px;
+	cursor: pointer;
+}
+
+.addAccount > button{
+    padding: 8px 18px;
+    background: #4072a3;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-bottom: 20px;
+    margin-top: 20px;
+    width: 100%;
+}
+.addCategory > button
+{
+  padding: 8px 18px;
+    background: #4072a3;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-bottom: 20px;
+    margin-top: 20px;
+    width: 100%;
+}
+
+
+.budgets-list{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+}
+
+.budget-card{
+    background:#fff;
+    border:1px solid #ddd;
+    border-radius:10px;
+    padding:14px;
+}
+
+.budget-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:8px;
+}
+
+.budget-name{
+    font-weight:600;
+    font-size:16px;
+}
+
+.budget-type{
+    font-size:13px;
+    color:#777;
+    text-transform:capitalize;
+}
+
+.budget-limit{
+    font-size:18px;
+    font-weight:700;
+}
+
+.budget-spent{
+    font-size:14px;
+    margin-bottom:8px;
+}
+
+.budget-progress{
+    width:100%;
+    height:10px;
+    background:#4caf50;
+    border-radius:999px;
+    overflow:hidden;
+}
+
+.budget-progress-red{
+    height:100%;
+    background:#f44336;
+}
+
+.editButton
+{
+  color: white;
+    border: none;
+    background: #dea53b;
+    border-radius: 10px;
+
+}
+
+.editCategoryButton
+{
+  color: white;
+    border: none;
+    background: #dea53b;
+    border-radius: 10px;
+}
+
+.remove-btn
+{
+  border: solid 1px;
+    border-radius: 20px;
+    width: 35px;
+    height: 35px;
+    /* text-align: center; */
+    color: white;
+    background: red;
+}
+
+.category-type
+{
+  border: solid 1px;
+    border-radius: 20px;
+    padding: 5px;
+    color: white;
+}
+
+.category-type-income
+{
+  background-color: #619c61;
+}
+
+.category-type-expense
+{
+  background-color: #bc4646;
 }

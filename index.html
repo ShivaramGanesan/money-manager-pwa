@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html>
 <head>
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>money-manager</title>
 
 	<meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,7 +12,7 @@
 
 	<link rel="manifest" href="manifest.json">
 	<meta name="theme-color" content="#1976d2">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<!-- <meta name="viewport" content="width=device-width, initial-scale=1.0"> -->
 
 	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 	<script type="text/javascript" src="./constants.js"></script>
@@ -49,7 +51,7 @@
 	  <div class="sheetHandle"></div>
 	  <div class="sheetContent">
 	    <div class="transactionHeader">
-	    	<span onclick="client.closeBottomSheet()" class="transactionHeaderContent">close</span>
+	    	<span onclick="client.closeBottomSheet()" class="transactionHeaderContent">&times;</span>
 	    	<span class="transactionWindowHeader transactionHeaderContent">Add Transaction</span>
 	    	<button class="transactionDeleteButton transactionHeaderContent" onclick="client.deleteTransaction()">Delete</button>
 	    </div>
@@ -91,7 +93,7 @@
 			</div>
 			<div class="transactionWindowSubmit">
 				<button onclick="client.saveTransaction(true)" class="addAnotherButton">Add Another</button>
-				<button onclick="client.saveTransaction(false)">Save</button>
+				<button onclick="client.saveTransaction(false)" class="saveTransactionButton">Save</button>
 			</div>
 	    </div>
 	  </div>
@@ -132,8 +134,17 @@
 	</div>
   </div>
   <div id="budget" class="page" style="display:none">
-  	budget content
-  </div>
+	<div class="budget-container">
+		
+		<div class="budget-add-section">
+			<div class="budgets-list"></div>
+			<button class="add-budget-button" onclick="client.addBudget()">
+				Add Budget
+			</button>
+		</div>
+
+	</div>
+</div>
   <div id="settings" class="page" style="display:none">
 	<span class="settingsOption" onclick="client.loadSettings('accountsSettings')">Accounts</span>
 	<span class="settingsOption" onclick="client.loadSettings('categoriesSettings')">Categories</span>
@@ -165,7 +176,34 @@
 			<button onclick="client.syncData()" style="width:100%">Sync Data</button>
 		</div>
 	</div>
-	<div id="alertSettings"></div>
+	<div id="alertSettings">
+		<div class="alertPage">
+			<div class="alertDataSection">
+				<div class="collapsible-section">
+					<div class="section-header" onclick="client.toggleSection(this)">
+					Budgets
+					<span class="arrow"></span>
+					</div>
+					<div class="section-content section-budgets">
+					</div>
+				</div>
+
+				<div class="collapsible-section">
+					<div class="section-header" onclick="client.toggleSection(this)">
+					Alerts
+					<span class="arrow"></span>
+					</div>
+					<div class="section-content section-alerts">
+					</div>
+				</div>
+			</div>
+
+			<button class="add-alert-btn" onclick="client.addAlert()">
+				Add Alert
+			</button>
+
+			</div>
+	</div>
 	<div id="categoriesSettings">
 		<div class="categoryPage">
 			<div id="categoriesList" class="category-list">
@@ -192,10 +230,10 @@
 
   <!-- GLOBAL Bottom Navigation -->
   <div id="bottomNav">
-    <button class="bottomNavContent" onclick="client.showPage(constants.NAV_PAGE_HOME)">Home</button>
-    <button class="bottomNavContent" onclick="client.showPage(constants.NAV_PAGE_STATS, {year: new Date().getFullYear(), month:new Date().getMonth()})">Stats</button>
-    <button class="bottomNavContent" onclick="client.showPage(constants.NAV_PAGE_BUDGET)">Budget</button>
-    <button class="bottomNavContent" onclick="client.showPage(constants.NAV_PAGE_SETTINGS)">Settings</button>
+    <button class="bottomNavContent" id="tab_home" onclick="client.showPage(constants.NAV_PAGE_HOME)">Home</button>
+    <button class="bottomNavContent" id="tab_stats" onclick="client.showPage(constants.NAV_PAGE_STATS, {year: new Date().getFullYear(), month:new Date().getMonth()})">Stats</button>
+    <button class="bottomNavContent" id="tab_budget" onclick="client.showPage(constants.NAV_PAGE_BUDGET)">Budget</button>
+    <button class="bottomNavContent" id="tab_settings" onclick="client.showPage(constants.NAV_PAGE_SETTINGS)">Settings</button>
   </div>
 
   <!-- Modal Overlay -->
@@ -252,6 +290,187 @@
         </div>
     </div>
 </div>
+
+<!-- Alert Modal -->
+<div class="modal-overlay" id="alertModal">
+  <div class="modal">
+
+    <div class="modal-header">
+      Alert
+      <span class="close-btn" onclick="client.closeAlertModal()">X</span>
+    </div>
+
+    <div class="modal-body">
+
+      <input
+		id = "alertName"
+        type="text" 
+        placeholder="Alert Name"
+        class="form-input" />
+
+
+      <!-- Category / Account Radio -->
+      <div class="transactionWindowType">
+
+        <input type="radio" id="category" name="alertType" value="category" checked>
+        <label for="category" class="transactionTypeCard">
+          Category
+        </label>
+
+        <input type="radio" id="account" name="alertType" value="account">
+        <label for="account" class="transactionTypeCard">
+          Account
+        </label>
+
+      </div>
+
+
+      <!-- Select dropdowns -->
+      <select id="alert-form-select-type" class="alert-form-select">
+      </select>
+
+
+      <select id="alert-form-select-comp" class="alert-form-select">
+		<option>&gt;=</option>
+		<option>&gt;</option>
+		<option>&lt;=</option>
+  		<option>&lt;</option>
+		<option>=</option>
+      </select>
+
+
+      <!-- Amount -->
+      <input 
+        type="number"
+		id="alert-amount"
+        placeholder="Amount"
+        class="form-input"
+      >
+
+
+      <!-- Priority -->
+      <div class="transactionWindowType">
+
+        <input type="radio" id="critical" name="priority" value="critical">
+        <label for="critical" class="transactionTypeCard">
+          Critical
+        </label>
+
+        <input type="radio" id="medium" name="priority" value="medium" checked>
+        <label for="medium" class="transactionTypeCard">
+          Medium
+        </label>
+
+        <input type="radio" id="normal" name="priority" value="normal">
+        <label for="normal" class="transactionTypeCard">
+          Normal
+        </label>
+
+      </div>
+
+	  <div class="month-year-pick">
+		<!-- Month Year -->
+		<select id="month-alert-form-select" class="form-select month-year-pick-type">
+			<option>Select Month</option>
+			<option value="0">January</option>
+			<option value="1">February</option>
+			<option value="2">March</option>
+			<option value="3">April</option>
+			<option value="4">May</option>
+			<option value="5">June</option>
+			<option value="6">July</option>
+			<option value="7">August</option>
+			<option value="8">September</option>
+			<option value="9">October</option>
+			<option value="10">November</option>
+			<option value="11">December</option>
+		</select>
+
+		<select id="year-alert-form-select" class="form-select">
+			<option>Select Year</option>
+		</select>
+	  </div>
+
+    </div>
+
+
+    <div class="modal-footer">
+      <button class="cancel-btn" onclick="client.closeAlertModal()">
+        Cancel
+      </button>
+
+      <button class="save-btn" id="saveAlertButton" onclick="client.saveAlert()">
+        Save
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Budget Modal -->
+<div class="modal-overlay" id="budgetModal">
+  <div class="modal">
+
+    <div class="modal-header">
+      Budget
+      <span class="close-btn" onclick="client.closeBudgetModal()">X</span>
+    </div>
+
+    <div class="modal-body">
+
+      <input
+		id = "budgetName"
+        type="text" 
+        placeholder="Budget Name"
+        class="form-input" />
+
+
+      <!-- Category / Account Radio -->
+      <div class="transactionWindowType">
+
+        <input type="radio" id="categoryBudget" name="budgetType" value="category" checked>
+        <label for="categoryBudget" class="transactionTypeCard">
+          Category
+        </label>
+
+        <input type="radio" id="accountBudget" name="budgetType" value="account">
+        <label for="accountBudget" class="transactionTypeCard">
+          Account
+        </label>
+
+      </div>
+
+
+      <!-- Select dropdowns -->
+      <select id="budget-form-select-type" class="alert-form-select">
+      </select>
+
+
+      <!-- Amount -->
+      <input 
+        type="number"
+		id="budget-amount"
+        placeholder="Amount"
+        class="form-input"
+      >
+
+    </div>
+
+
+    <div class="modal-footer">
+      <button class="cancel-btn" onclick="client.closeBudgetModal()">
+        Cancel
+      </button>
+
+      <button class="save-btn" id="saveBudgetButton" onclick="client.saveBudget()">
+        Save
+      </button>
+    </div>
+
+  </div>
+</div>
+
+
 
   <script>
   	window.onload = async function () {

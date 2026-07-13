@@ -103,7 +103,6 @@
   </div>
   <div id="stats" class="page" style="display:none">
   	<div class="stats">
-
 		<div class="monthNavigation">
 			<button class="monthNavigationContent buttonNav" onclick="client.monthChanged(-1, 'stats')">prev</button>
 			<span class="monthNavigationContent currMonthYear" id="currMonthYear">MMM,yyyy</span>
@@ -130,7 +129,7 @@
 
 		<div id="statsList" class="stats-list"></div>
 		</div>
-
+	
 	</div>
   </div>
   <div id="budget" class="page" style="display:none">
@@ -209,7 +208,7 @@
 
 			</div>
 			<div class="addCategory">
-				<button onclick="client.toggleCategoryCreationPage()">Add Category</button>
+				<button onclick="client.toggleCategoryCreationPage()" class="action-button">Add Category</button>
 			</div>
 		</div>
 	</div>
@@ -219,7 +218,7 @@
 
 			</div>
 			<div class="addAccount">
-				<button onclick="client.toggleAccountCreationPage()">Add Account</button>
+				<button onclick="client.toggleAccountCreationPage()" class="action-button">Add Account</button>
 			</div>
 		</div>
 	</div>

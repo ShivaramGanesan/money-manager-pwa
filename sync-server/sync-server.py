@@ -8,6 +8,7 @@ CORS(app, resources={r"/*": {"origins": "*"}})
 
 # In-memory event store (MVP only)
 events = []
+next_seq = 1
 
 
 # -------------------------
@@ -24,12 +25,17 @@ def health():
 @app.route("/sync/push", methods=["POST"])
 def push():
     global events
+    global next_seq
 
     data = request.get_json()
     incoming_events = data.get("events", [])
 
+    device_id = data.get("deviceId")
     for e in incoming_events:
         # avoid duplicates
+        e["deviceId"] = device_id
+        e["seq"] = next_seq
+        next_seq += 1
         if not any(ev["id"] == e["id"] for ev in events):
             events.append(e)
 
@@ -46,14 +52,34 @@ def push():
 @app.route("/sync/pull", methods=["GET"])
 def pull():
     device_id = request.args.get("deviceId")
+    since = int(request.args.get("since", 0))
 
     result = [
         e for e in events
-        if e.get("deviceId") != device_id
+        if e.get("deviceId") != device_id and e["seq"] > since
     ]
 
+    latest = since
+    if result:
+        latest = max(e["seq"] for e in result)
+
     return jsonify({
-        "events": result
+        "events": result,
+        "lastSeq": latest
+    })
+
+@app.route("/sync/clear", methods=["GET"])
+def clear_events():
+    global events
+
+    count = len(events)
+
+    print("EVENT COUNT:", len(events))
+    events.clear()
+
+    return jsonify({
+        "success": True,
+        "deleted": count
     })
 
 

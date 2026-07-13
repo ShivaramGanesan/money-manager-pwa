@@ -893,9 +893,10 @@ app.getSyncEvents = async function()
 {
 	var serverUrl = await db.getSetting("syncServer");
 	var deviceId = await app.getDeviceId();
+	let lastSeq = await db.getSetting("lastSeq") || 0;
 	
 	try {
-		const url = new URL("/sync/pull?deviceId="+deviceId, serverUrl).toString();
+		const url = new URL("/sync/pull?deviceId="+deviceId+"since="+lastSeq, serverUrl).toString();
 	    const response = await fetch(url, {
 	      method: "GET"
 	    });
@@ -936,9 +937,12 @@ app.putSyncEvents = async function(eventData)
 	      return [];
 	    }
 
-	    await db.deleteAllEvents();
 
-	    const data = await response.json(); // if your endpoint returns JSON
+		const data = await response.json(); // if your endpoint returns JSON
+		if(data.success)
+		{
+			await db.deleteAllEvents();
+		}
 
 	    return data;
 	}
@@ -950,26 +954,26 @@ app.putSyncEvents = async function(eventData)
 
 client.syncData = async function()
 {
-	
 
 	app.checkSyncServerHealth().then( async function(data)
 	{
 		
 		if(data)
 		{
-			var dlg = client.showDialog({type: "info", "title": "Sync", "message": "Syncing in progress"})
+			// var dlg = client.showDialog({type: "info", "title": "Sync", "message": "Syncing in progress"})
 
 			var allEvents = await db.getAllEvents();
 			
 			var responseFromServer = await app.putSyncEvents(allEvents);
-
-			await db.deleteAllEvents();
 			
 			var fromServer = await app.getSyncEvents()
 			var eventsFromServer = fromServer.events;
-			
-			app.patchEvents(eventsFromServer);
 
+			db.setSetting("lastSeq", fromServer.lastSeq);
+			
+			var data = await app.patchEvents(eventsFromServer);
+			
+			
 			dlg = client.showDialog({type: "info", "title": "Sync - Completed", "message": "Events pushed: " + allEvents.length + " Events pulled : " + eventsFromServer.length})
 
 			// dlg.close();
@@ -986,12 +990,80 @@ app.patchEvents = function(events)
 	for(let i=0;i<events.length;i++)
 	{
 		var event = events[i];
+		var action = event.action;
 		if(event.type == "transaction")
 		{
-			var action = event.action;
 			if(action == "add")
 			{
-				app.addTransaction(event.transaction, "sync");
+				db.addTransaction(event.transaction);
+			}
+			else if(action == 'edit')
+			{
+				db.editTransaction(event.transaction);
+			}
+			else if(action == 'delete')
+			{
+				db.deleteTransaction(event.transaction);
+			}
+		}
+		else if(event.type === 'category')
+		{
+			if(action == 'add')
+			{
+				db.addCategory(event.transaction)
+			}
+			else if(action == 'edit')
+			{
+				db.addCategory(event.transaction)
+			}
+			else if(action == 'delete')
+			{
+				db.deleteCategory(event.transaction)
+			}
+		}
+		else if(event.type === 'account')
+		{
+			if(action == 'add')
+			{
+				db.addAccount(event.transaction)
+			}
+			else if(action == 'edit')
+			{
+				db.addAccount(event.transaction)
+			}
+			else if(action == 'delete')
+			{
+				db.deleteAccount(event.transaction)
+			}
+		}
+		else if(event.type === 'budget')
+		{
+			if(action == 'add')
+			{
+				db.addBudget(event.transaction);
+			}
+			else if(action == 'edit')
+			{
+				db.addBudget(event.transaction);
+			}
+			else if(action == 'delete')
+			{
+				db.deleteBudget(event.transaction);
+			}
+		}
+		else if(event.type === 'alert')
+		{
+			if(action == 'add')
+			{
+				db.addAlert(event.transaction);
+			}
+			else if(action == 'edit')
+			{
+				db.addAlert(event.transaction);
+			}
+			else if(action == 'delete')
+			{
+				db.deleteAlert(event.transaction);
 			}
 		}
 	}
@@ -1722,6 +1794,21 @@ client.getAlertData = function()
 }
 client.validateAlert = function(data)
 {
+	if(!data.name)
+	{
+		client.toast("Name is mandatory");
+		return false;
+	}
+	if(!data.value)
+	{
+		client.toast("Type value is mandatory");
+		return false;
+	}
+	if(!data.amount)
+	{
+		client.toast("Amount is required");
+		return false;
+	}
 	return true;
 }
 
@@ -1731,7 +1818,7 @@ client.saveAlert = async function(source = 'UI')
 	var isValid = client.validateAlert(data);
 	if(!isValid)
 	{
-		client.toast("Invalid alert settings");
+		return;
 	}
 	db.addAlert(data).then(function(){
 		if(source == 'UI')
@@ -1762,11 +1849,11 @@ client.renderAlerts = function(alerts) {
         alertDiv.className = "alert-item";
         alertDiv.dataset.id = alert.id;
 		var list = alert.type == "category" ? state.categories : state.accounts;
-		alert.value = client.getItemById(list, alert.value)?.name;
+		var value = client.getItemById(list, alert.value)?.name;
         alertDiv.innerHTML = `
 			<span class='alert-delete-button remove-btn' onclick='client.deleteAlert(this)' id='${alert.id}'>-</span>
             <span>${alert.name}</span>
-            <span class='alert-display-conditions'> ${alert.value} ${alert.comparator} ${alert.amount} </span>
+            <span class='alert-display-conditions'> ${value} ${alert.comparator} ${alert.amount} </span>
             <span>${alert.priority}</span>
 			<input type="checkbox" class='alert-enabled' onchange='client.enableAlert(this)' data-id='${alert.id}' ${alert.enabled ? 'checked' : ''}>
         `;
@@ -1889,6 +1976,21 @@ client.getBudgetData = function()
 }
 client.validateBudget = function(data)
 {
+	if(!data.name)
+	{
+		client.toast("Name is mandatory");
+		return false;
+	}
+	if(!data.value)
+	{
+		client.toast("Type value is mandatory");
+		return false;
+	}
+	if(!data.amount)
+	{
+		client.toast("Amount is required");
+		return false;
+	}
 	return true;
 }
 
@@ -1898,7 +2000,7 @@ client.saveBudget = async function(source = 'UI')
 	var isValid = client.validateBudget(data);
 	if(!isValid)
 	{
-		client.toast("Invalid budget settings");
+		return;
 	}
 	db.addBudget(data).then(function(){
 		if(source == 'UI')
@@ -1945,7 +2047,7 @@ client.renderBudgets = function(budgets) {
         budgetDiv.className = "budget-item";
         budgetDiv.dataset.id = budget.id;
 		var list = budget.type == "category" ? state.categories : state.accounts;
-		budget.value = client.getItemById(list, budget.value)?.name;
+		var value = client.getItemById(list, budget.value)?.name;
         budgetDiv.innerHTML = `
             <span>${budget.name}</span>
 			<span>${budget.amount}</span>

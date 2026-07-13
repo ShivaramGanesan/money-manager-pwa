@@ -155,25 +155,24 @@
 	<div id="syncServerSettings" style="display: none;">
 		
 		<div class="syncServerSettingsPage">
-			<div class="topBarNavigation" onclick="client.showPage(constants.NAV_PAGE_SETTINGS)">back</div>
 			<div>
-				<div>
-					<label>Sync Server</label>
+				<div class="form-settings">
+					<span>Sync Server</span>
 					<input type="text" id="syncServerInput"/>
 				</div>
 
-				<div>
-					<label>Device ID</label>
-					<input type="text" id="deviceId">
+				<div class="form-settings">
+					<span>Device ID</span>
+					<input disabled type="text" id="deviceId">
 				</div>
 				
 				
-				<button onclick="client.saveSettings()">Submit</button>
+				<button class = "saveSettingsBtn" onclick="client.saveSettings()">Submit</button>
 			</div>
 		</div>
 
 		<div>
-			<button onclick="client.syncData()" style="width:100%">Sync Data</button>
+			<button class='syncServerBtn' onclick="client.syncData()" style="width:100%">Sync Data</button>
 		</div>
 	</div>
 	<div id="alertSettings">

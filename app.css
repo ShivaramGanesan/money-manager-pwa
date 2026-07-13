@@ -147,7 +147,7 @@ html, body {
   border-radius: 50%;
 
   border: none;
-  background: #4CAF50;
+  background: #4072a3;
   color: white;
   font-size: 24px;
 
@@ -155,7 +155,7 @@ html, body {
   align-items: center;
   justify-content: center;
 
-  box-shadow: 0 4px 10px #619c61;
+  box-shadow: 0 4px 10px #4072a3;
   /*z-index: 999;*/
   bottom: 150px; /* above bottom nav if you have one */
   right: 20px;
@@ -225,7 +225,6 @@ html, body {
 }
 
 .expenseItemContentCategory{
-  max-width: 40px;
   word-wrap: break-word;
   color: gray;
   font-size: 12px;
@@ -233,6 +232,7 @@ html, body {
   white-space: nowrap;
   text-overflow: ellipsis;
   max-width: 30px;
+  min-width: 30px;
   display: block;
   overflow: hidden;
 }
@@ -326,7 +326,8 @@ html, body {
 .transactionDeleteButton{
 	display: none;
   border: none;
-  background-color: #0056b3;
+  border-radius: 10px;
+  background-color: #bc4646;
   color: white;
 }
 .transactionHeader
@@ -435,7 +436,7 @@ html, body {
 }
 
 .dialogTitle.info {
-    color: #2196F3;
+    color: #4072a3;
 }
 
 .dialogTitle.warning {
@@ -666,7 +667,7 @@ html, body {
 }
 .saveTransactionButton
 {
-  background: #5bb55b;
+  background: #619c61;
     color: white;
     border: none;
 }
@@ -857,10 +858,12 @@ html, body {
 
 .arrow::before {
     content: "-";
+    font-size: 20px;
 }
 
 .arrow.rotate::before {
     content: "+";
+    font-size: 20px;
 }
 
 /* .add-alert-btn {
@@ -883,7 +886,7 @@ html, body {
     height: 45px;
     
     color: white;
-    background-color: #5bb55b;
+    background-color: #619c61;
     border: none;
 }
 
@@ -1197,7 +1200,7 @@ button{
     border-radius: 20px;
     width: 35px;
     height: 35px;
-    /* text-align: center; */
+    text-align: center;
     color: white;
     background: red;
 }
@@ -1218,4 +1221,163 @@ button{
 .category-type-expense
 {
   background-color: #bc4646;
+}
+
+.alert-delete-button
+{
+  width: 45px;
+}
+
+.syncServerBtn{
+  width: 100%;
+	height: 48px;
+	border: none;
+	border-radius: 12px;
+	background: #4072a3;
+	color: white;
+	font-size: 16px;
+	cursor: pointer;
+}
+
+.saveSettingsBtn{
+  width: 100%;
+	height: 48px;
+	border: none;
+	border-radius: 12px;
+	background: #619c61;
+	color: white;
+	font-size: 16px;
+	cursor: pointer;
+}
+
+.form-settings{
+  display: flex;
+  gap: 20px;
+  flex-direction: column;
+}
+
+.form-settings > input{
+  height: 40px;
+}
+
+.dialogOk
+{
+  border-radius: 12px;
+	background: #4072a3;
+  border: none;
+  color: white;
+}
+
+
+#systemAlertContainer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+}
+
+.systemAlertOverlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0,0,0,.45);
+    pointer-events: auto;
+}
+
+.systemAlert {
+    width: 420px;
+    max-width: calc(100vw - 40px);
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    font-family: sans-serif;
+}
+
+.systemAlertTitle {
+    padding: 14px 18px;
+    font-size: 18px;
+    font-weight: 600;
+    border-bottom: 1px solid #ddd;
+}
+
+.systemAlertBody {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 20px 18px;
+}
+
+.systemAlertMessage {
+    flex: 1;
+    line-height: 1.5;
+}
+
+.systemAlertButtons {
+    padding: 14px 18px;
+    text-align: right;
+    border-top: 1px solid #ddd;
+}
+
+.systemAlertOk {
+    min-width: 90px;
+    padding: 8px 18px;
+    font-size: 14px;
+    cursor: pointer;
+    border: none;
+    background-color: #4072a3;
+    border-radius: 5px;
+    color: white;
+}
+
+/* Base icon */
+
+.systemAlertIcon {
+    width: 42px;
+    height: 42px;
+    color: white;
+    font-weight: bold;
+    font-size: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.systemAlertIcon span {
+    position: relative;
+    top: -1px;
+}
+
+/* Normal (green circle) */
+
+.systemAlertIcon.normal {
+    background: #28a745;
+    border-radius: 50%;
+}
+
+/* Medium (yellow triangle) */
+
+.systemAlertIcon.medium {
+    background: #f0ad4e;
+    clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+}
+
+.systemAlertIcon.medium span {
+    margin-top: 8px;
+}
+
+/* Critical (red hexagon) */
+
+.systemAlertIcon.critical {
+    background: #d9534f;
+    clip-path: polygon(
+        25% 0%,
+        75% 0%,
+        100% 50%,
+        75% 100%,
+        25% 100%,
+        0% 50%
+    );
 }

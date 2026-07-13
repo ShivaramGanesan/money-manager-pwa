@@ -719,6 +719,8 @@ client.closeBottomSheet = function()
 	client.toggleBottomSheet();
 	client.showPage(constants.NAV_PAGE_HOME, {year: new Date().getFullYear(), month:new Date().getMonth()});
 
+	document.querySelector(".transactionDeleteButton").style.display = 'none';
+
 	delete state.selectedTransaction;
 }
 
@@ -799,12 +801,14 @@ app.editTransaction = function(transaction, addAnother, source="UI")
 
 			if(source == "UI")
 			{
-				app.addEvent({
+				var eventData = {
 					"type": "transaction",
 					"action": "edit",
 					"data": transaction,
 					"data-id": transaction.id
-				})	
+				}
+				app.addEvent(eventData)	
+				client.postTransactionCRUD(eventData);
 			}
 			
 			client.closeBottomSheet();
@@ -820,12 +824,14 @@ app.addTransaction = function(transaction, addAnother, source="UI")
 
 			if(source == "UI")
 			{
-				app.addEvent({
+				const eventData = {
 					"type": "transaction",
 					"action": "add",
 					"data": transaction,
 					"data-id": data.target.result
-				})	
+				}
+				app.addEvent(eventData)	
+				client.postTransactionCRUD(eventData);
 			}
 			
 			if(!addAnother)
@@ -894,7 +900,7 @@ app.checkSyncServerHealth = async function()
 app.getSyncEvents = async function()
 {
 	var serverUrl = await db.getSetting("syncServer");
-	var deviceId = await db.getSetting("deviceId");
+	var deviceId = await app.getDeviceId();
 	
 	try {
 		const url = new URL("/sync/pull?deviceId="+deviceId, serverUrl).toString();
@@ -919,7 +925,7 @@ app.getSyncEvents = async function()
 app.putSyncEvents = async function(eventData)
 {
 	var serverUrl = await db.getSetting("syncServer");
-	var deviceId = await db.getSetting("deviceId");
+	var deviceId = await app.getDeviceId();
 	
 	try {
 		const url = new URL("/sync/push?deviceId="+deviceId, serverUrl).toString();
@@ -964,6 +970,8 @@ client.syncData = async function()
 			var allEvents = await db.getAllEvents();
 			
 			var responseFromServer = await app.putSyncEvents(allEvents);
+
+			await db.deleteAllEvents();
 			
 			var fromServer = await app.getSyncEvents()
 			var eventsFromServer = fromServer.events;
@@ -995,6 +1003,14 @@ app.patchEvents = function(events)
 			}
 		}
 	}
+}
+
+app.deleteEvent = function(id)
+{
+	return db.deleteEvent(id).then(function()
+	{
+		return true;
+	})
 }
 
 
@@ -1058,7 +1074,7 @@ client.loadSettings = function(settingsId)
 
 	if(settingsId == "syncServerSettings")
 	{
-		Promise.all([db.getSetting("syncServer"), db.getSetting("deviceId")]).then(function(data)
+		Promise.all([db.getSetting("syncServer"), app.getDeviceId()]).then(function(data)
 		{
 			document.getElementById("syncServerInput").value = data[0];
 			document.getElementById("deviceId").value = data[1];
@@ -1563,8 +1579,16 @@ client.onEditCategory = function(category) {
 	client.toggleCategoryCreationPage(true, category)
 }
 
-client.editCategory = function(category){
+client.editCategory = function(category, source = 'UI'){
 	db.addCategory(category).then(function(){
+		if(source == 'UI')
+		{
+			app.addEvent({
+				"type": "category",
+				"action": "edit",
+				"data": data,
+			})	
+		}
 		client.toast("category edited");
 		client.closeCategoryPopup();
 	})
@@ -1681,6 +1705,7 @@ client.getAlertData = function()
 		priority: priority,
 		month: month,
 		year: year,
+		enabled: true,
 		id: app.getUUID()
 	}
 
@@ -1690,7 +1715,7 @@ client.validateAlert = function(data)
 	return true;
 }
 
-client.saveAlert = async function()
+client.saveAlert = async function(source = 'UI')
 {
 	var data = client.getAlertData();
 	var isValid = client.validateAlert(data);
@@ -1698,10 +1723,20 @@ client.saveAlert = async function()
 	{
 		client.toast("Invalid alert settings");
 	}
-	await db.addAlert(data);
-	client.toast("Alert saved");
-	client.closeAlertModal();
-	client.loadSettings("alertSettings");
+	db.addAlert(data).then(function(){
+		if(source == 'UI')
+		{
+			app.addEvent({
+				"type": "alert",
+				"action": "add",
+				"data": data,
+			})	
+		}
+		client.toast("Alert saved");
+		client.closeAlertModal();
+		client.loadSettings("alertSettings");
+	})
+	
 
 }
 
@@ -1720,7 +1755,7 @@ client.renderAlerts = function(alerts) {
 		var list = alert.type == "category" ? state.categories : state.accounts;
 		alert.value = client.getItemById(list, alert.value)?.name;
         alertDiv.innerHTML = `
-			<span class='alert-delete-button' onclick='client.deleteAlert(this)' id='${alert.id}'>[X]</span>
+			<span class='alert-delete-button remove-btn' onclick='client.deleteAlert(this)' id='${alert.id}'>-</span>
             <span>${alert.name}</span>
             <span class='alert-display-conditions'> ${alert.value} ${alert.comparator} ${alert.amount} </span>
             <span>${alert.priority}</span>
@@ -1731,7 +1766,7 @@ client.renderAlerts = function(alerts) {
     });
 }
 
-client.enableAlert = function(target)
+client.enableAlert = function(target, source = 'UI')
 {
 	var id = target.getAttribute("data-id");
 	var enabled = target.checked;
@@ -1739,13 +1774,21 @@ client.enableAlert = function(target)
 	var alertData = client.getItemById(state.alerts, id)
 	alertData.enabled = enabled;
 	db.addAlert(alertData).then(function(){
+		if(source == 'UI')
+		{
+			app.addEvent({
+				"type": "alert",
+				"action": "edit",
+				"data": alertData,
+			})	
+		}
 		client.toast("Alert has been " + (enabled ? "enabled" : "disabled"));
 		client.loadSettings("alertSettings");
 	})
 }
 
 
-client.enableBudgetAlert = function(target)
+client.enableBudgetAlert = function(target, source = 'UI')
 {
 	var id = target.getAttribute("data-id");
 	var enabled = target.checked;
@@ -1753,16 +1796,35 @@ client.enableBudgetAlert = function(target)
 	var budgetData = client.getItemById(state.budgets, id)
 	budgetData.enabled = enabled;
 	db.addBudget(budgetData).then(function(){
+
+		if(source == 'UI')
+		{
+			app.addEvent({
+				"type": "budget",
+				"action": "edit",
+				"data": budgetData,
+				"data-id": id
+			})	
+		}
 		client.toast("Budget has been " + (enabled ? "enabled" : "disabled"));
 		client.loadSettings("alertSettings");
+		
 	})
 }
 
 
-client.deleteAlert = function(target)
+client.deleteAlert = function(target, source = "UI")
 {
 	var alertID = target.getAttribute("id");
 	db.deleteAlert(alertID).then(function(){
+		if(source == 'UI')
+		{
+			app.addEvent({
+				"type": "alert",
+				"action": "delete",
+				"data": alertID,
+			})	
+		}
 		client.toast("Alert deleted");
 		client.loadSettings("alertSettings")
 	})
@@ -1822,7 +1884,7 @@ client.validateBudget = function(data)
 	return true;
 }
 
-client.saveBudget = async function()
+client.saveBudget = async function(source = 'UI')
 {
 	var data = client.getBudgetData();
 	var isValid = client.validateBudget(data);
@@ -1830,17 +1892,34 @@ client.saveBudget = async function()
 	{
 		client.toast("Invalid budget settings");
 	}
-	await db.addBudget(data);
-	client.toast("Budget saved");
-	client.closeBudgetModal();
-	app.loadPage("budget");
-
+	db.addBudget(data).then(function(){
+		if(source == 'UI')
+		{
+			app.addEvent({
+				"type": "budget",
+				"action": "add",
+				"data": data,
+			})	
+		}
+		client.toast("Budget saved");
+		client.closeBudgetModal();
+		app.loadPage("budget");
+	})
+	
 }
 
-client.deleteBudget = function(target)
+client.deleteBudget = function(target, source = 'UI')
 {
 	var budgetID = target.getAttribute("id");
 	db.deleteBudget(budgetID).then(function(){
+		if(source == 'UI')
+		{
+			app.addEvent({
+				"type": "budget",
+				"action": "delete",
+				"data": budgetID,
+			})	
+		}
 		client.toast("budget deleted");
 		app.loadPage("budget");
 	})
@@ -1916,7 +1995,7 @@ client.renderBudgetsList = function(budgets, transactions)
                 </div>
 
                 <div class="budget-limit">${limit}</div>
-				<span onclick='client.deleteBudget(this)' id='${budget.id}'> [X] </span>
+				<span class='remove-btn' onclick='client.deleteBudget(this)' id='${budget.id}'> - </span>
             </div>
 
             <div class="budget-spent">
@@ -1932,3 +2011,248 @@ client.renderBudgetsList = function(budgets, transactions)
     });
 
 }
+
+app.getDeviceId = async function()
+{
+	return db.getSetting("deviceId").then(async function(data)
+	{
+		if(data)
+		{
+			return data;
+		}
+		var deviceId =  app.getUUID();
+		await db.setSetting("deviceId", deviceId);
+		return deviceId;
+	})
+}
+
+client.postTransactionCRUD = function(eventData)
+{
+	var eventType = eventData.type;
+	if(eventType == 'transaction')
+	{
+		var action = eventData.action;
+		if(action == 'add' || action == 'edit')
+		{
+			app.getAllAlerts(eventData).then(function(validAlerts){
+				console.log(validAlerts);
+				validAlerts.forEach(alert => {
+					client.showSystemAlert(alert);
+				})
+			})
+		}
+		
+	}
+}
+
+app.getAllAlerts = function(eventData)
+{
+	let validAlerts = [];
+	return Promise.all([db.getAlerts(), db.getTransactionsByMonth(new Date().getFullYear(), new Date().getMonth()), db.getBudgets()]).then(function(data)
+	{
+		const allAlerts = data[0];
+		const transactions = data[1];
+		const budgets = data[2];
+
+		for (const alert of allAlerts) {
+
+			if (!alert.enabled) continue;
+
+			const currentTransaction = eventData.data;
+
+			// Ignore alerts that don't apply to this transaction
+			if (currentTransaction[alert.type] !== alert.value) {
+				continue;
+			}
+
+			if (currentTransaction.type === 'income') {
+				continue;
+			}
+
+			// Sum all matching transactions
+			const total = transactions
+				.filter(t => t[alert.type] === alert.value)
+				.reduce((sum, t) => sum + Number(t.amount), 0);
+
+			const target = Number(alert.amount);
+
+			let triggered = false;
+
+			switch (alert.comparator) {
+				case ">":
+					triggered = total > target;
+					break;
+				case ">=":
+					triggered = total >= target;
+					break;
+				case "<":
+					triggered = total < target;
+					break;
+				case "<=":
+					triggered = total <= target;
+					break;
+				case "=":
+				case "==":
+					triggered = total === target;
+					break;
+			}
+
+			if (triggered) {
+				validAlerts.push({
+					...alert,
+					currentValue: total
+				});
+			}
+		}
+
+
+		for (const budget of budgets) {
+
+			if (!budget.enabled) continue;
+
+			const currentTransaction = eventData.data;
+
+			// Ignore alerts that don't apply to this transaction
+			if (currentTransaction[alert.type] !== alert.value) {
+				continue;
+			}
+
+			if (currentTransaction.type === 'income') {
+				continue;
+			}
+
+			// Sum all matching transactions
+			const total = transactions
+				.filter(t => t[budget.type] === budget.value)
+				.reduce((sum, t) => sum + Number(t.amount), 0);
+
+			const target = Number(budget.amount);
+
+			let triggered = false;
+
+			switch (budget.comparator) {
+				case ">":
+					triggered = total > target;
+					break;
+				case ">=":
+					triggered = total >= target;
+					break;
+				case "<":
+					triggered = total < target;
+					break;
+				case "<=":
+					triggered = total <= target;
+					break;
+				case "=":
+				case "==":
+					triggered = total === target;
+					break;
+			}
+
+			if (triggered) {
+				validAlerts.push({
+					...budget,
+					currentValue: total,
+					alertMode: "budget"
+				});
+			}
+		}
+
+		return validAlerts;
+	})
+}
+
+client.showSystemAlert = function(alertData)
+{
+	console.log(alertData);
+	let title = `${alertData.name} triggered!`;
+
+	if(alertData.alertMode == 'budget')
+	{
+		title = `You budget alert ${alertData.name} is triggered`;
+	}
+
+	var valueName = alertData.type == 'category' ? client.getItemById(state.categories, alertData.value)?.name : client.getItemById(state.accounts, alertData.value)?.name;
+	if(!valueName)
+	{
+		valueName = "***";
+	}
+
+	// const type = (alertData.priority == 'normal') ? "info" : (alertData.priority === 'medium') ? "warning" : "error";
+	const message = `Your condition for ${alertData.type} ${valueName} ${alertData.comparator} ${alertData.amount} has been satisfied. \n Current value : ${alertData.currentValue}`;
+	console.log(type);
+	console.log(message);
+	client.displaySystemAlert({"priority": alertData.priority, "title": title, "message": message});
+}
+
+client.displaySystemAlert = function (data) {
+	let priority = data.priority ? data.priority : "normal";
+	let title = data.title;
+	let message = data.message;
+
+    let container = document.getElementById("systemAlertContainer");
+
+    if (!container) {
+        container = document.createElement("div");
+        container.id = "systemAlertContainer";
+        document.body.appendChild(container);
+    }
+
+    const icons = {
+        normal: `
+            <span class="systemAlertIcon normal">
+                <span>!</span>
+            </span>
+        `,
+        medium: `
+            <span class="systemAlertIcon medium">
+                <span>!</span>
+            </span>
+        `,
+        critical: `
+            <span class="systemAlertIcon critical">
+                <span>!</span>
+            </span>
+        `
+    };
+
+    const alert = document.createElement("div");
+    alert.className = "systemAlertOverlay";
+    alert.style.zIndex = 1000 + container.children.length;
+
+    alert.innerHTML = `
+        <div class="systemAlert">
+            <div class="systemAlertTitle">
+                ${title}
+            </div>
+
+            <div class="systemAlertBody">
+                ${icons[priority] || icons.normal}
+                <div class="systemAlertMessage">
+                    ${message}
+                </div>
+            </div>
+
+            <div class="systemAlertButtons">
+                <button class="systemAlertOk">OK</button>
+            </div>
+        </div>
+    `;
+
+    container.appendChild(alert);
+
+    function close() {
+        alert.remove();
+
+        if (!container.children.length) {
+            container.remove();
+        }
+    }
+
+    alert.querySelector(".systemAlertOk").onclick = close;
+
+    return {
+        close,
+        element: alert
+    };
+};

@@ -434,6 +434,24 @@ function addSyncEvent(event) {
   });
 }
 
+function deleteEvent(id) {
+  return new Promise((resolve, reject) => {
+    const store = dbInstance
+      .transaction("syncEvents", "readwrite")
+      .objectStore("syncEvents");
+
+    const request = store.delete(id);
+
+    request.onsuccess = function (event) {
+
+      resolve(event);
+    };
+
+    // request.onsuccess = () => resolve(true);
+    request.onerror = () => reject("Failed to delete sync event");
+  });
+}
+
 function getUnsyncedEvents() {
   return new Promise((resolve, reject) => {
     const store = dbInstance
@@ -598,6 +616,7 @@ window.db = {
   getUnsyncedEvents,
   markEventsSynced,
   deleteAllEvents,
+  deleteEvent,
   getAllEvents,
   setSetting,
   getSetting,

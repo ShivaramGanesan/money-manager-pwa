@@ -34,21 +34,18 @@ client.init = function()
 
 	document.querySelectorAll('input[name="transactionType"]').forEach(radio => {
 		radio.addEventListener("change", function () {
-			console.log(this.value);
 			client.onTransactionTypeChange(this.value);
 		});
 	});
 
 	document.querySelectorAll('input[name="alertType"]').forEach(radio => {
 		radio.addEventListener("change", function () {
-			console.log(this.value);
 			client.onAlertTransactionTypeChange(this.value);
 		});
 	});
 
 	document.querySelectorAll('input[name="budgetType"]').forEach(radio => {
 		radio.addEventListener("change", function () {
-			console.log(this.value);
 			client.onBudgetTransactionTypeChange(this.value);
 		});
 	});
@@ -182,11 +179,6 @@ app.loadBudgetPage = function()
 		state.budgets = data[0];
 		client.renderBudgetsList(state.budgets, app.grouped(data[1]));
 	})
-	// db.getBudgets().then(function(data){
-	// 	state.budgets = data;
-	// 	console.log(data);
-	// 	client.renderBudgets(data);
-	// })
 }
 
 app.loadSettingsPage = function(data)
@@ -1231,7 +1223,6 @@ client.renderList = function(stats) {
         const index = row.dataset.index;
         const transactions = stats[index].transactions;
 
-        // console.log(transactions);
 
         // Show them however you want
         client.showTransactions(transactions);
@@ -1390,10 +1381,41 @@ client.toggleAccountCreationPage = function(open = true, account = null)
 
 
 
-client.toast = function(message)
-{
-	console.log(message);
-}
+client.toast = function (message) {
+
+    let container = document.getElementById("toastContainer");
+
+    if (!container) {
+        container = document.createElement("div");
+        container.id = "toastContainer";
+        document.body.appendChild(container);
+    }
+
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = message;
+
+    container.appendChild(toast);
+
+    // Trigger fade-in
+    requestAnimationFrame(() => {
+        toast.classList.add("show");
+    });
+
+    // Hide after 3 seconds
+    setTimeout(() => {
+        toast.classList.remove("show");
+
+        setTimeout(() => {
+            toast.remove();
+
+            if (!container.children.length) {
+                container.remove();
+            }
+        }, 250);
+
+    }, 3000);
+};
 
 client.addAccount = function(source = "UI")
 {
@@ -1453,7 +1475,6 @@ client.renderAccounts = function(accountList) {
 
 client.onRemoveAccount = function(id, source="UI") {
     // TODO: Implement remove logic
-    console.log("Remove:", id);
 	db.deleteAccount(id).then(function(){
 		client.toast("account deleted");
 		client.loadSettings("accountsSettings")
@@ -1469,12 +1490,6 @@ client.onRemoveAccount = function(id, source="UI") {
 }
 
 client.onEditAccount = function(account) {
-    // TODO: Implement edit logic
-    console.log("Edit:");
-	// account = JSON.parse(account);
-	console.log(account);
-	
-
 	client.toggleAccountCreationPage(true, account)
 }
 
@@ -1555,7 +1570,6 @@ client.renderCategories = function(categoryList) {
 
 client.onRemoveCategory = function(id, source="UI") {
     // TODO: Implement remove logic
-    console.log("Remove:", id);
 	db.deleteCategory(id).then(function(){
 		client.toast("category deleted");
 		client.loadSettings("categoriesSettings")
@@ -1571,11 +1585,7 @@ client.onRemoveCategory = function(id, source="UI") {
 }
 
 client.onEditCategory = function(category) {
-    // TODO: Implement edit logic
-    console.log("Edit:");
-	console.log(category);
-	
-
+    
 	client.toggleCategoryCreationPage(true, category)
 }
 
@@ -1751,7 +1761,6 @@ client.renderAlerts = function(alerts) {
         const alertDiv = document.createElement("div");
         alertDiv.className = "alert-item";
         alertDiv.dataset.id = alert.id;
-		console.log(alert)
 		var list = alert.type == "category" ? state.categories : state.accounts;
 		alert.value = client.getItemById(list, alert.value)?.name;
         alertDiv.innerHTML = `
@@ -1770,7 +1779,7 @@ client.enableAlert = function(target, source = 'UI')
 {
 	var id = target.getAttribute("data-id");
 	var enabled = target.checked;
-	console.log(enabled);
+
 	var alertData = client.getItemById(state.alerts, id)
 	alertData.enabled = enabled;
 	db.addAlert(alertData).then(function(){
@@ -1792,7 +1801,6 @@ client.enableBudgetAlert = function(target, source = 'UI')
 {
 	var id = target.getAttribute("data-id");
 	var enabled = target.checked;
-	console.log(enabled);
 	var budgetData = client.getItemById(state.budgets, id)
 	budgetData.enabled = enabled;
 	db.addBudget(budgetData).then(function(){
@@ -1936,7 +1944,6 @@ client.renderBudgets = function(budgets) {
         const budgetDiv = document.createElement("div");
         budgetDiv.className = "budget-item";
         budgetDiv.dataset.id = budget.id;
-		console.log(budget)
 		var list = budget.type == "category" ? state.categories : state.accounts;
 		budget.value = client.getItemById(list, budget.value)?.name;
         budgetDiv.innerHTML = `
@@ -1978,7 +1985,6 @@ client.renderBudgetsList = function(budgets, transactions)
             });
         });
 
-		console.log(spent);
 
         const limit = Number(budget.amount);
         const percent = limit > 0 ? Math.min((spent / limit) * 100, 100) : 0;
@@ -2035,7 +2041,6 @@ client.postTransactionCRUD = function(eventData)
 		if(action == 'add' || action == 'edit')
 		{
 			app.getAllAlerts(eventData).then(function(validAlerts){
-				console.log(validAlerts);
 				validAlerts.forEach(alert => {
 					client.showSystemAlert(alert);
 				})
@@ -2164,7 +2169,6 @@ app.getAllAlerts = function(eventData)
 
 client.showSystemAlert = function(alertData)
 {
-	console.log(alertData);
 	let title = `${alertData.name} triggered!`;
 
 	if(alertData.alertMode == 'budget')
@@ -2180,8 +2184,6 @@ client.showSystemAlert = function(alertData)
 
 	// const type = (alertData.priority == 'normal') ? "info" : (alertData.priority === 'medium') ? "warning" : "error";
 	const message = `Your condition for ${alertData.type} ${valueName} ${alertData.comparator} ${alertData.amount} has been satisfied. \n Current value : ${alertData.currentValue}`;
-	console.log(type);
-	console.log(message);
 	client.displaySystemAlert({"priority": alertData.priority, "title": title, "message": message});
 }
 

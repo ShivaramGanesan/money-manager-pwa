@@ -118,11 +118,18 @@
 			<button class="tile" data-value="income">Income</button>
 		</div>
 		<div class="chartContainer">
-		<div class="chart-card">
+		<div style="width: calc(100% - 50px);margin: auto;margin-top: 20px;">
+			<select id="chartTypeSelector" style="width: 100%;text-align: center;">
+				<option>Bar</option>
+				<option>Pie</option>
+				<option>All</option>
+			</select>
+		</div>
+		<div class="chart-card pie">
 			<canvas id="pieChart"></canvas>
 		</div>
 
-		<div class="chart-card">
+		<div class="chart-card bar">
 			<canvas id="barChart"></canvas>
 		</div>
 

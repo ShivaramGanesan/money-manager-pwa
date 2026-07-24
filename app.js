@@ -71,6 +71,7 @@ client.init = function()
 	});
 
 	
+	
 
 	document.addEventListener("click", function(e) {
 	  const sheet = document.getElementById("bottomSheet");
@@ -1269,6 +1270,7 @@ app.getStats = function(transactions, { groupBy, type }) {
 
 app.loadStatsPage = function(data)
 {
+
 	if(!data)
 	{
 		data = {}
@@ -1301,10 +1303,35 @@ client.render = async function(data){
 	var transactions = await db.getTransactionsByMonth(data.year, data.month);
     const stats = app.getStats(transactions, {groupBy: groupBy, type: type});
 
-    client.renderPie(stats);
-    client.renderBar(stats);
-    client.renderList(stats);
+	document.getElementById("chartTypeSelector").addEventListener("change", function()
+	{
+		client.renderCharts(stats);
+	})
 
+    client.renderCharts(stats);
+
+}
+
+client.renderCharts = function(stats)
+{
+	document.querySelectorAll('.chart-card').forEach(type => {
+		type.style.display = 'none';
+	});
+	var chartType = document.getElementById("chartTypeSelector").value;
+	if(chartType == 'All')
+	{
+		client.renderPie(stats);
+    	client.renderBar(stats);
+	}
+	else if(chartType == 'Pie')
+	{
+		client.renderPie(stats);
+	}
+	else if(chartType == 'Bar')
+	{
+		client.renderBar(stats);
+	}
+	client.renderList(stats);
 }
 
 client.renderList = function(stats) {
@@ -1409,6 +1436,7 @@ client.showTransactions = function(transactions) {
 
 client.renderPie = function(stats){
 
+	document.querySelector(".pie").style.display = 'block';
     const labels=stats.map(x=>x.label);
     const values=stats.map(x=>x.percentage);
 
@@ -1441,6 +1469,7 @@ client.renderPie = function(stats){
 
 client.renderBar = function(stats){
 
+	document.querySelector(".bar").style.display = 'block';
     const labels=stats.map(x=>x.label);
     const values=stats.map(x=>x.amount);
 

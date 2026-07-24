@@ -1671,3 +1671,23 @@ button{
 .expenseSummaryContent > span {
     color: var(--primary-text);
 }
+
+select{
+  background: var(--background-color);
+  color: var(--text-color);
+}
+
+input[type='text']{
+  background: var(--background-color);
+  color: var(--text-color);
+}
+
+input[type='number']{
+  background: var(--background-color);
+  color: var(--text-color);
+}
+
+input[type='date']{
+  background: var(--background-color);
+  color: var(--text-color);
+}

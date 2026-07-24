@@ -29,6 +29,25 @@ const chartColors = [
 
 var navPages = [constants.NAV_PAGE_HOME,constants.NAV_PAGE_STATS,constants.NAV_PAGE_SETTINGS,constants.NAV_PAGE_BUDGET]
 
+
+
+
+let polling = false;
+
+async function poll() {
+    if (polling) return;
+
+    polling = true;
+    try {
+        const data = await client.syncData('background');
+    } finally {
+        polling = false;
+    }
+}
+
+setInterval(poll, 2000);
+
+
 client.init = function()
 {
 
@@ -758,8 +777,11 @@ app.addEvent = function(data)
         "transaction": data.data,
 		"time": Date.now()
     };
-    db.addSyncEvent(syncEvent);
-
+    db.addSyncEvent(syncEvent).then(function()
+	{
+		client.syncData('background');	
+	});
+	
 }
 
 client.saveTransaction = function(addAnother)
@@ -865,26 +887,37 @@ client.deleteTransaction = function()
 	}
 }
 
-app.checkSyncServerHealth = async function()
+app.checkSyncServerHealth = async function(source = 'back')
 {
 	var serverUrl = await db.getSetting("syncServer");
-	
+
 	try {
 		const url = new URL("/health", serverUrl).toString();
 	    const response = await fetch(url, {
 	      method: "GET"
 	    });
 
+		if(source == 'UI')
+		{
+			const text = await response.text();
+
+			client.showDialog({
+				type:"info",
+				title:"Result",
+				message: response.status + " :: status :: text :: " + text
+			});
+		}
+
 	    if (!response.ok) {
 	      return false;
 	    }
-
-	    const data = await response.json(); // if your endpoint returns JSON
-
 	    return true;
 	}
 	catch (err) {
-		
+		if(source == 'UI')
+		{
+			client.showDialog({type: "info", "title": "Sync", "message": "Error while checking server health " + err.toString()})
+		}
 	    return false;
 	}
 }
@@ -896,7 +929,7 @@ app.getSyncEvents = async function()
 	let lastSeq = await db.getSetting("lastSeq") || 0;
 	
 	try {
-		const url = new URL("/sync/pull?deviceId="+deviceId+"since="+lastSeq, serverUrl).toString();
+		const url = new URL("/sync/pull?deviceId="+deviceId+"&since="+lastSeq, serverUrl).toString();
 	    const response = await fetch(url, {
 	      method: "GET"
 	    });
@@ -957,10 +990,8 @@ client.syncData = async function()
 
 	app.checkSyncServerHealth().then( async function(data)
 	{
-		
 		if(data)
 		{
-			// var dlg = client.showDialog({type: "info", "title": "Sync", "message": "Syncing in progress"})
 
 			var allEvents = await db.getAllEvents();
 			
@@ -973,14 +1004,19 @@ client.syncData = async function()
 			
 			var data = await app.patchEvents(eventsFromServer);
 			
-			
-			dlg = client.showDialog({type: "info", "title": "Sync - Completed", "message": "Events pushed: " + allEvents.length + " Events pulled : " + eventsFromServer.length})
+			if(source == 'UI')
+			{
+				dlg = client.showDialog({type: "info", "title": "Sync - Completed", "message": "Events pushed: " + allEvents.length + " Events pulled : " + eventsFromServer.length})
+			}
 
 			// dlg.close();
 
 		}
 		else{
-			var dlg = client.showDialog({type: "info", "title": "Sync", "message": "Sync server is not reachable."})
+			if(source == 'UI')
+			{
+				var dlg = client.showDialog({type: "info", "title": "Sync", "message": "Sync server is not reachable."})
+			}
 		}
 	});
 }

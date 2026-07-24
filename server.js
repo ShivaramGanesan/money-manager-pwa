@@ -32,9 +32,30 @@ https.createServer({
 
         const ext = path.extname(file).toLowerCase();
 
-        res.writeHead(200, {
+        // res.writeHead(200, {
+        //     "Content-Type": mimeTypes[ext] || "application/octet-stream"
+        // });
+
+        const headers = {
             "Content-Type": mimeTypes[ext] || "application/octet-stream"
-        });
+        };
+
+        // Never cache service worker
+        if (req.url === "/sw.js") {
+            headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
+        }
+
+        // Always check for latest HTML
+        else if (ext === ".html") {
+            headers["Cache-Control"] = "no-cache";
+        }
+
+        // JS/CSS can be cached briefly
+        else if (ext === ".js" || ext === ".css") {
+            headers["Cache-Control"] = "no-cache";
+        }
+
+        res.writeHead(200, headers);
 
         res.end(data);
     });

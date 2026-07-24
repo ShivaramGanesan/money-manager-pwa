@@ -21,7 +21,6 @@
 	<link rel="stylesheet" type="text/css" href="./app.css">
 </head>
 <body>
-
   <!-- Pages -->
   <div id="home" class="page">
   	<div class="monthNavigation">
@@ -156,12 +155,12 @@
 		<div class="syncServerSettingsPage">
 			<div>
 				<div class="form-settings">
-					<span>Sync Server</span>
+					<b>Sync Server</b>
 					<input type="text" id="syncServerInput"/>
 				</div>
 
 				<div class="form-settings">
-					<span>Device ID</span>
+					<b>Device ID</b>
 					<input disabled type="text" id="deviceId">
 				</div>
 				
@@ -473,7 +472,16 @@
   <script>
   	window.onload = async function () {
   		if ("serviceWorker" in navigator) {
-		  navigator.serviceWorker.register("./sw.js");
+		//   navigator.serviceWorker.register("./sw.js").then(reg => {
+		// 		reg.update();
+		// 	});
+		navigator.serviceWorker.register("./sw.js").then(async reg => {
+			await reg.update();
+
+			navigator.serviceWorker.addEventListener("controllerchange", () => {
+				window.location.reload();
+			});
+		});
 		}
   		await db.init();
   		client.init();

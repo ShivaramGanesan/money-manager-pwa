@@ -148,6 +148,7 @@
 	<span class="settingsOption" onclick="client.loadSettings('categoriesSettings')">Categories</span>
 	<span class="settingsOption" onclick="client.loadSettings('alertSettings')">Alerts</span>
 	<span class="settingsOption" onclick="client.loadSettings('syncServerSettings')">Sync Server</span>
+	<span class="settingsOption" onclick="client.loadSettings('generalSettings')">General</span>
   </div>
   <div class="settingsPageDetails">
 	<div id="syncServerSettings" style="display: none;">
@@ -219,6 +220,19 @@
 			<div class="addAccount">
 				<button onclick="client.toggleAccountCreationPage()" class="action-button">Add Account</button>
 			</div>
+		</div>
+	</div>
+
+	<div id="generalSettings">
+		<div class="themeSetting">
+			<span>Theme</span>
+			<select id="themeSelector">
+				<option value="theme-default">Default</option>
+				<option value="theme-dark">Dark</option>
+				<option value="theme-ocean">Ocean</option>
+				<option value="theme-emerald">Emerald</option>
+				<option value="theme-amoled">AMOLED</option>
+			</select>
 		</div>
 	</div>
 	

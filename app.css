@@ -24,11 +24,12 @@
 
     --shadow-color: rgba(0,0,0,0.2);
     --overlay-color: rgba(0,0,0,.4);
-    --toast-color:rgba(17,133,182,0.95)
+    --toast-color:rgba(17,133,182,0.95);
+    --secondary-btn: #dea53b;
 }
 
 .theme-dark {
-    --primary-color: #4f8cff;
+    --primary-color: #5B8FC6;
     --primary-text: #ffffff;
 
     --success-color: #4caf50;
@@ -55,6 +56,7 @@
     --overlay-color: rgba(0,0,0,.7);
 
     --toast-color:rgba(33,150,243,0.95);
+    --secondary-btn: #dea53b;
 }
 
 .theme-ocean {
@@ -86,6 +88,7 @@
     --overlay-color: rgba(0,20,40,.4);
 
     --toast-color:rgba(0,105,148,.95);
+    --secondary-btn: #dea53b;
 }
 
 .theme-emerald {
@@ -117,6 +120,7 @@
     --overlay-color:rgba(0,0,0,.45);
 
     --toast-color:rgba(0,105,92,.95);
+    --secondary-btn: #dea53b;
 }
 
 .theme-amoled {
@@ -148,6 +152,7 @@
     --overlay-color:rgba(0,0,0,.8);
 
     --toast-color:rgba(187,134,252,.95);
+    --secondary-btn: #dea53b;
 }
 
 .theme-warm {
@@ -179,6 +184,7 @@
     --overlay-color:rgba(40,20,10,.4);
 
     --toast-color:rgba(121,85,72,.95);
+    --secondary-btn: #dea53b;
 }
 
 
@@ -223,7 +229,7 @@ html, body {
 {
 	overflow: scroll;
 	/*height: 100%;*/
-	/* border: solid 1px; */
+	border: solid 1px var(--border-color);
 	flex: 1;              /* THIS is the key */
 	overflow-y: auto;
 	padding: 10px;
@@ -259,6 +265,8 @@ html, body {
   	border: none;
     background: none;
     font-weight: bold;
+    color: var(--text-color);
+    /* color: var(--primary-text); */
 }
 
 .activeTab
@@ -275,6 +283,7 @@ html, body {
   	width: 100%;
   	gap: 20px;
   	padding: 10px;
+    color: var(--text-color);
 }
 .monthNavigationContent
 {
@@ -282,6 +291,7 @@ html, body {
   	text-align: center;  /* optional: center text */
   	padding: 12px 0;  
   	/*border: solid 1px;    optional spacing */
+    color: var(--text-color)
 
 }
 
@@ -562,6 +572,8 @@ html, body {
   display: flex;
   gap:50px;
   text-align: center;
+  height: 100vh;
+  background-color: var(--background-color);
 
 }
 
@@ -576,10 +588,13 @@ html, body {
 
 #syncServerSettings{
   padding: 40px;
-  margin: 40px;
+  /* margin: 40px; */
   display: flex;
   gap: 20px;
   flex-direction: column;
+  width: 100%;
+    height: 100vh;
+    background: var(--background-color)
 }
 
 .syncServerSettingsPage > div{
@@ -612,7 +627,8 @@ html, body {
     max-width: 400px;
     border-radius: 8px;
     padding: 16px;
-    box-shadow: 0 8px 20px var(--shadow-color)
+    box-shadow: 0 8px 20px var(--shadow-color);
+    border: solid 1px var(--border-color)
 }
 
 .dialogTitle {
@@ -634,6 +650,7 @@ html, body {
 
 .dialogMessage {
     margin-bottom: 16px;
+    color: var(--primary-text);
 }
 
 .dialogButtons {
@@ -693,7 +710,7 @@ html, body {
     background: var(--background-color);
     border-radius:12px;
     padding:20px;
-    box-shadow:0 1px 5px var(--shadow-color)
+    /* box-shadow:0 1px 5px var(--shadow-color) */
 }
 
 .stats-list{
@@ -715,6 +732,10 @@ html, body {
     border-bottom:none;
 }
 
+.page {
+  background-color: var(--background-color);
+}
+
 .percent{
     color:var(--primary-color);
     font-weight:bold;
@@ -728,7 +749,7 @@ html, body {
 .chartContainer{
   max-height: 100vh;
   overflow: scroll;
-  border: solid 1px;
+  border: solid 1px var(--border-color);
   margin-bottom: 70px;
    /* to scroll entirely */
 }
@@ -825,6 +846,7 @@ html, body {
   height: 100vh;
   flex-direction: column;
   width: 100%;
+  background-color: var(--background-color);
 }
 
 .categoryPage
@@ -833,6 +855,7 @@ html, body {
   height: 100vh;
   flex-direction: column;
   width: 100%;
+  background-color: var(--background-color);
 }
 .accountsList
 {
@@ -872,6 +895,8 @@ html, body {
     border-radius: 8px;
     box-shadow: 0 8px 24px var(--shadow-color);
     overflow: hidden;
+    margin: 20px;
+    border: solid 1px var(--border-color)
 }
 
 .modal-header {
@@ -1000,6 +1025,7 @@ html, body {
   width: 100%;
   max-width: 500px;
   height: calc(100vh - 60px); /* subtract your nav height */
+  background-color: var(--background-color);
 
 }
 
@@ -1167,7 +1193,7 @@ html, body {
 
 
 .cancel-btn {
-  background:var(--border-color);
+  background:var(--secondary-btn);
 }
 
 
@@ -1272,6 +1298,7 @@ button{
 	color: var(--primary-text);
 	font-size: 16px;
 	cursor: pointer;
+  margin-top: 10px;
 }
 
 .addAccount > button{
@@ -1591,4 +1618,56 @@ button{
 .action-button
 {
   height: 50px;
+}
+
+#generalSettings
+{
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100vh;
+  background-color: var(--background-color);
+}
+
+.themeSetting
+{
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* .text{
+  color: var(--primary-text);
+} */
+
+span{
+  color: var(--text-color)
+}
+
+h2{
+  color: var(--text-color)
+}
+
+label{
+  color: var(--text-color)
+}
+
+
+#budget{
+width: 100%;
+    height: 100vh;
+    background: var(--background-color);
+}
+
+.budget-name, .budget-spent, .budget-limit
+{
+  color: var(--text-color);
+}
+
+button{
+  color: var(--text-color)
+}
+
+.expenseSummaryContent > span {
+    color: var(--primary-text);
 }

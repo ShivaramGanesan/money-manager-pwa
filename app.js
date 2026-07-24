@@ -51,6 +51,7 @@ setInterval(poll, 2000);
 client.init = function()
 {
 
+	client.loadTheme();
 	document.querySelectorAll('input[name="transactionType"]').forEach(radio => {
 		radio.addEventListener("change", function () {
 			client.onTransactionTypeChange(this.value);
@@ -887,7 +888,7 @@ client.deleteTransaction = function()
 	}
 }
 
-app.checkSyncServerHealth = async function(source = 'back')
+app.checkSyncServerHealth = async function()
 {
 	var serverUrl = await db.getSetting("syncServer");
 
@@ -914,10 +915,6 @@ app.checkSyncServerHealth = async function(source = 'back')
 	    return true;
 	}
 	catch (err) {
-		if(source == 'UI')
-		{
-			client.showDialog({type: "info", "title": "Sync", "message": "Error while checking server health " + err.toString()})
-		}
 	    return false;
 	}
 }
@@ -985,7 +982,7 @@ app.putSyncEvents = async function(eventData)
 	}
 }
 
-client.syncData = async function()
+client.syncData = async function(source = 'UI')
 {
 
 	app.checkSyncServerHealth().then( async function(data)
@@ -1195,7 +1192,7 @@ client.loadSettings = function(settingsId)
 			client.renderCategories(data);
 		})
 	}
-	else if(settingsId = "alertSettings")
+	else if(settingsId == "alertSettings")
 	{
 		Promise.all([db.getAlerts(), db.getBudgets()])
 		.then(function(data)
@@ -1206,6 +1203,10 @@ client.loadSettings = function(settingsId)
 			client.renderBudgets(data[1]);
 		})
 
+	}
+	else if(settingsId == 'generalSettings')
+	{
+		client.initThemeSelector();
 	}
 	
 
@@ -1316,8 +1317,8 @@ client.renderList = function(stats) {
         statsList.insertAdjacentHTML("beforeend", `
             <div class="stat-row" data-index="${index}">
                 <div class="percent">${item.percentage}%</div>
-                <div>${item.label}</div>
-                <div class="amount">${item.amount}</div>
+                <span>${item.label}</span>
+                <span class="amount">${item.amount}</span>
             </div>
         `);
 
@@ -1357,18 +1358,18 @@ client.showTransactions = function(transactions) {
         rows += `
             <div class="transaction-popup-row">
                 <div class="transaction-popup-details">
-                    <div><strong>${t.category}</strong></div>
-                    <div>${t.description || "-"}</div>
-					<div>${t.account}</div>
+                    <span><strong>${t.category}</strong></span>
+                    <span>${t.description || "-"}</span>
+					<span>${t.account}</span>
                 </div>
 
-                <div class="transaction-popup-date">
+                <span class="transaction-popup-date">
                     ${date}
-                </div>
+                </span>
 
-                <div class="transaction-popup-amount">
+                <span class="transaction-popup-amount">
                     ${t.amount}
-                </div>
+                </span>
             </div>
         `;
     });
@@ -2396,3 +2397,61 @@ client.displaySystemAlert = function (data) {
         element: alert
     };
 };
+
+
+client.loadTheme = async function() {
+
+    const savedTheme = await db.getSetting("theme");
+
+    // Remove any existing theme classes
+    document.body.classList.remove(
+        "theme-dark",
+        "theme-ocean",
+        "theme-emerald",
+        "theme-amoled",
+        "theme-warm"
+    );
+
+    if(savedTheme) {
+        document.body.classList.add(savedTheme);
+    }
+    else {
+        // default theme
+        document.body.classList.add("theme-default");
+    }
+}
+
+
+client.changeTheme = async function(themeName) {
+
+    document.body.classList.remove(
+        "theme-dark",
+        "theme-ocean",
+        "theme-emerald",
+        "theme-amoled",
+        "theme-warm",
+		"theme-default"
+    );
+
+    document.body.classList.add(themeName);
+
+    await db.setSetting("theme", themeName);
+}
+
+
+client.initThemeSelector = async function(){
+
+    const selector = document.getElementById("themeSelector");
+
+    const currentTheme = await db.getSetting("theme");
+
+    if(currentTheme)
+        selector.value = currentTheme;
+
+    selector.addEventListener("change", async(e)=>{
+
+        await client.changeTheme(e.target.value);
+
+    });
+
+}

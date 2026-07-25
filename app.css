@@ -187,6 +187,40 @@
     --secondary-btn: #dea53b;
 }
 
+.theme-rose {
+
+    --primary-color: #ec407a;
+    --primary-text: #ffffff;
+
+    --success-color: #66bb6a;
+    --danger-color: #e53935;
+    --warning-color: #f9a825;
+
+    /* Everything below has a pink tint */
+    --background-color: #fff1f6;
+    --surface-color: #ffe6ef;
+
+    --text-color: #4d2333;
+    --secondary-text-color: #8d6170;
+
+    --border-color: #f3bfd1;
+
+    --income-color: #66bb6a;
+    --expense-color: #e53935;
+
+    --summary-total-color: #a06b7d;
+
+    --warning-text-color: #f9a825;
+    --error-color: #e53935;
+
+    --shadow-color: rgba(236, 64, 122, 0.18);
+    --overlay-color: rgba(70, 20, 40, 0.35);
+
+    --toast-color: rgba(236, 64, 122, 0.95);
+
+    --secondary-btn: #f8a9c4;
+}
+
 
 
 

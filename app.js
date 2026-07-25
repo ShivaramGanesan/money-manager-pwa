@@ -2468,7 +2468,8 @@ client.loadTheme = async function() {
         "theme-ocean",
         "theme-emerald",
         "theme-amoled",
-        "theme-warm"
+        "theme-warm",
+		"theme-rose"
     );
 
     if(savedTheme) {
@@ -2489,7 +2490,8 @@ client.changeTheme = async function(themeName) {
         "theme-emerald",
         "theme-amoled",
         "theme-warm",
-		"theme-default"
+		"theme-default",
+		"theme-rose"
     );
 
     document.body.classList.add(themeName);

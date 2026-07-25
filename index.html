@@ -120,8 +120,17 @@
 		<div class="chartContainer">
 		<div style="width: calc(100% - 50px);margin: auto;margin-top: 20px;">
 			<select id="chartTypeSelector" style="width: 100%;text-align: center;">
-				<option>Bar</option>
+				
 				<option>Pie</option>
+				<option>Bar</option>
+				<option>Doughnut</option>
+				<option>Bubble</option>
+				<option>Scatter</option>
+				<option>Radar</option>
+				<option>Polar Area</option>
+				<option>Line</option>
+				
+				
 				<option>All</option>
 			</select>
 		</div>
@@ -131,6 +140,31 @@
 
 		<div class="chart-card bar">
 			<canvas id="barChart"></canvas>
+		</div>
+
+		<div class="chart-card bubble">
+			<canvas id="bubbleChart"></canvas>
+		</div>
+
+		<div class="chart-card scatter">
+			<canvas id="scatterChart"></canvas>
+		</div>
+
+		<div class="chart-card doughnut">
+			<canvas id="doughnutChart"></canvas>
+		</div>
+
+		<div class="chart-card radar">
+			<canvas id="radarChart"></canvas>
+		</div>
+
+		<div class="chart-card polarArea">
+			<canvas id="polarAreaChart"></canvas>
+		</div>
+
+
+		<div class="chart-card line">
+			<canvas id="lineChart"></canvas>
 		</div>
 
 		<div id="statsList" class="stats-list"></div>

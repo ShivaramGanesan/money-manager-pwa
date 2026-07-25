@@ -1,20 +1,20 @@
 
-const CACHE_NAME = "money-manager-v1.11";
-
-// const FILES = [
-//     "/",
-//     "/index.html",
-//     "/app.js",
-//     "/db.js",
-//     "/constants.js",
-//     "/app.css",
-//     "/manifest.json"
-// ];
+const CACHE_NAME = "money-manager-v1.14";
 
 const FILES = [
     "/",
+    "/index.html",
+    "/app.js",
+    "/db.js",
+    "/constants.js",
+    "/app.css",
     "/manifest.json"
 ];
+
+// const FILES = [
+//     "/",
+//     "/manifest.json"
+// ];
 
 self.addEventListener("install", event => {
     event.waitUntil(
@@ -91,31 +91,52 @@ self.addEventListener("activate", event => {
 //     );
 // });
 
+// self.addEventListener("fetch", event => {
+
+//     const url = new URL(event.request.url);
+
+//     // Only handle your own app files
+//     if (url.origin !== self.location.origin) {
+//         return;
+//     }
+
+//     if (event.request.method !== "GET") {
+//         return;
+//     }
+
+//     event.respondWith(
+//         fetch(event.request)
+//             .then(response => {
+
+//                 const copy = response.clone();
+
+//                 caches.open(CACHE_NAME).then(cache => {
+//                     cache.put(event.request, copy);
+//                 });
+
+//                 return response;
+//             })
+//             .catch(() => caches.match(event.request))
+//     );
+// });
+
+
 self.addEventListener("fetch", event => {
-
-    const url = new URL(event.request.url);
-
-    // Only handle your own app files
-    if (url.origin !== self.location.origin) {
-        return;
-    }
 
     if (event.request.method !== "GET") {
         return;
     }
 
+    const url = new URL(event.request.url);
+
+    if (url.origin !== self.location.origin) {
+        return;
+    }
+
     event.respondWith(
-        fetch(event.request)
-            .then(response => {
-
-                const copy = response.clone();
-
-                caches.open(CACHE_NAME).then(cache => {
-                    cache.put(event.request, copy);
-                });
-
-                return response;
-            })
-            .catch(() => caches.match(event.request))
+        caches.match(event.request).then(cached => {
+            return cached || fetch(event.request);
+        })
     );
+
 });

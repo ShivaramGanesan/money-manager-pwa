@@ -45,7 +45,7 @@ async function poll() {
     }
 }
 
-setInterval(poll, 2000);
+// setInterval(poll, 2000);
 
 
 client.init = function()
@@ -1322,6 +1322,12 @@ client.renderCharts = function(stats)
 	{
 		client.renderPie(stats);
     	client.renderBar(stats);
+		client.renderLine(stats);
+		client.renderDoughnut(stats);
+		client.renderPolarArea(stats);
+		client.renderRadar(stats);
+		client.renderBubble(stats);
+		client.renderScatter(stats);
 	}
 	else if(chartType == 'Pie')
 	{
@@ -1330,6 +1336,30 @@ client.renderCharts = function(stats)
 	else if(chartType == 'Bar')
 	{
 		client.renderBar(stats);
+	}
+	else if(chartType == 'Line')
+	{
+		client.renderLine(stats);
+	}
+	else if(chartType == 'Doughnut')
+	{
+		client.renderDoughnut(stats);
+	}
+	else if(chartType == 'Polar Area')
+	{
+		client.renderPolarArea(stats);
+	}
+	else if(chartType == 'Radar')
+	{
+		client.renderRadar(stats);
+	}
+	else if(chartType == 'Bubble')
+	{
+		client.renderBubble(stats);
+	}
+	else if(chartType == 'Scatter')
+	{
+		client.renderScatter(stats);
 	}
 	client.renderList(stats);
 }
@@ -2481,6 +2511,286 @@ client.initThemeSelector = async function(){
 
         await client.changeTheme(e.target.value);
 
+    });
+
+}
+
+client.renderLine = function(stats){
+
+    document.querySelector(".line").style.display = 'block';
+
+    const labels = stats.map(x => x.label);
+    const values = stats.map(x => x.percentage);
+
+    if(client.lineChart)
+        client.lineChart.destroy();
+
+    client.lineChart = new Chart(document.getElementById("lineChart"), {
+        type: "line",
+        data: {
+            labels,
+            datasets: [{	
+                label: "Percentage",
+                data: values,
+                // borderColor: "#36A2EB",
+                backgroundColor: chartColors.slice(0, values.length),
+                // fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+				tooltip: {
+					callbacks: {
+						label(context) {
+							const d = stats[context.dataIndex];
+
+							return [
+								d.label,
+								`Amount: ${d.amount}`,
+								`Transactions: ${d.count}`,
+								`Average: ${d.average}`,
+								`${d.percentage.toFixed(1)}%`
+							];
+						}
+					}
+				}
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+}
+
+client.renderDoughnut = function(stats){
+
+    document.querySelector(".doughnut").style.display = 'block';
+
+    const labels = stats.map(x => x.label);
+    const values = stats.map(x => x.percentage);
+
+    if(client.doughnutChart)
+        client.doughnutChart.destroy();
+
+    client.doughnutChart = new Chart(document.getElementById("doughnutChart"), {
+        type: "doughnut",
+        data: {
+            labels,
+            datasets: [{
+                data: values,
+                backgroundColor: chartColors.slice(0, values.length)
+            }]
+        },
+        options: {
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+
+}
+
+client.renderPolarArea = function(stats){
+
+    document.querySelector(".polarArea").style.display = 'block';
+
+    const labels = stats.map(x => x.label);
+    const values = stats.map(x => x.percentage);
+
+    if(client.polarAreaChart)
+        client.polarAreaChart.destroy();
+
+    client.polarAreaChart = new Chart(document.getElementById("polarAreaChart"), {
+        type: "polarArea",
+        data: {
+            labels,
+            datasets: [{
+                data: values,
+                backgroundColor: chartColors.slice(0, values.length)
+            }]
+        },
+        options: {
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+
+}
+
+client.renderRadar = function(stats){
+
+    document.querySelector(".radar").style.display = 'block';
+
+    const labels = stats.map(x => x.label);
+    const values = stats.map(x => x.percentage);
+
+    if(client.radarChart)
+        client.radarChart.destroy();
+
+    client.radarChart = new Chart(document.getElementById("radarChart"), {
+        type: "radar",
+        data: {
+            labels,
+            datasets: [{
+                label: "Percentage",
+                data: values,
+                backgroundColor: "rgba(75,192,192,0.2)",
+                borderColor: "#4BC0C0",
+                pointBackgroundColor: "#4BC0C0",
+                borderWidth: 2
+            }]
+        },
+        options: {
+            plugins: {
+                legend: {
+                    display: false
+                },
+				tooltip: {
+					callbacks: {
+						label(context) {
+							const d = stats[context.dataIndex];
+
+							return [
+								d.label,
+								`Amount: ${d.amount}`,
+								`Transactions: ${d.count}`,
+								`Average: ${d.average}`,
+								`${d.percentage.toFixed(1)}%`
+							];
+						}
+					}
+				}
+            },
+            scales: {
+                r: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+}
+
+client.renderBubble = function(stats){
+
+    document.querySelector(".bubble").style.display = 'block';
+
+    const data = stats.map((x, i) => ({
+        x: i + 1,
+        y: x.percentage,
+        r: Math.max(5, x.percentage / 2)
+    }));
+
+    if(client.bubbleChart)
+        client.bubbleChart.destroy();
+
+    client.bubbleChart = new Chart(document.getElementById("bubbleChart"), {
+        type: "bubble",
+        data: {
+            datasets: [{
+                label: "Percentage",
+                data: data,
+                backgroundColor: chartColors.slice(0, data.length)
+            }]
+        },
+        options: {
+            plugins: {
+                legend: {
+                    display: false
+                },
+				tooltip: {
+					callbacks: {
+						label(context) {
+							const d = stats[context.dataIndex];
+
+							return [
+								d.label,
+								`Amount: ${d.amount}`,
+								`Transactions: ${d.count}`,
+								`Average: ${d.average}`,
+								`${d.percentage.toFixed(1)}%`
+							];
+						}
+					}
+				}
+            },
+            scales: {
+                x: {
+                    beginAtZero: true
+                },
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+}
+
+client.renderScatter = function(stats){
+
+    document.querySelector(".scatter").style.display = 'block';
+
+    const data = stats.map((x, i) => ({
+        x: i + 1,
+        y: x.percentage
+    }));
+
+    if(client.scatterChart)
+        client.scatterChart.destroy();
+
+    client.scatterChart = new Chart(document.getElementById("scatterChart"), {
+        type: "scatter",
+        data: {
+            datasets: [{
+                label: "Percentage",
+                data: data,
+                backgroundColor: chartColors.slice(0, data.length)
+            }]
+        },
+        options: {
+            plugins: {
+                legend: {
+                    display: false
+                },
+				tooltip: {
+					callbacks: {
+						label(context) {
+							const d = stats[context.dataIndex];
+
+							return [
+								d.label,
+								`Amount: ${d.amount}`,
+								`Transactions: ${d.count}`,
+								`Average: ${d.average}`,
+								`${d.percentage.toFixed(1)}%`
+							];
+						}
+					}
+				}
+            },
+            scales: {
+                x: {
+                    beginAtZero: true
+                },
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
     });
 
 }

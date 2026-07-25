@@ -222,6 +222,171 @@
 }
 
 
+.theme-coffee {
+
+    --primary-color: #6f4e37;
+    --primary-text: #ffffff;
+
+    --success-color: #5b8c5a;
+    --danger-color: #b34b3d;
+    --warning-color: #d89b3c;
+
+    --background-color: #f7f1eb;
+    --surface-color: #efe4d8;
+
+    --text-color: #3d2b1f;
+    --secondary-text-color: #7a6758;
+
+    --border-color: #d9c6b8;
+
+    --income-color: #5b8c5a;
+    --expense-color: #b34b3d;
+
+    --summary-total-color: #8a7768;
+
+    --warning-text-color: #d89b3c;
+    --error-color: #b34b3d;
+
+    --shadow-color: rgba(80,55,35,.18);
+    --overlay-color: rgba(40,25,15,.40);
+
+    --toast-color: rgba(111,78,55,.95);
+
+    --secondary-btn: #c89a61;
+}
+
+.theme-sand {
+
+    --primary-color: #b58b4b;
+    --primary-text: #ffffff;
+
+    --success-color: #6b9d5d;
+    --danger-color: #c45b50;
+    --warning-color: #e2ab43;
+
+    --background-color: #fbf8f2;
+    --surface-color: #f4efe5;
+
+    --text-color: #51453a;
+    --secondary-text-color: #8a7d70;
+
+    --border-color: #dfd4c3;
+
+    --income-color: #6b9d5d;
+    --expense-color: #c45b50;
+
+    --summary-total-color: #998c7b;
+
+    --warning-text-color: #e2ab43;
+    --error-color: #c45b50;
+
+    --shadow-color: rgba(90,70,45,.15);
+    --overlay-color: rgba(40,35,25,.35);
+
+    --toast-color: rgba(181,139,75,.95);
+
+    --secondary-btn: #d8ae6c;
+}
+
+.theme-sunset {
+
+    --primary-color: #f57c00;
+    --primary-text: #ffffff;
+
+    --success-color: #66a65c;
+    --danger-color: #e65a50;
+    --warning-color: #f6c344;
+
+    --background-color: #fff7ef;
+    --surface-color: #ffe8d6;
+
+    --text-color: #5b3617;
+    --secondary-text-color: #9a6b4f;
+
+    --border-color: #f2ccb2;
+
+    --income-color: #66a65c;
+    --expense-color: #e65a50;
+
+    --summary-total-color: #b18264;
+
+    --warning-text-color: #f6c344;
+    --error-color: #e65a50;
+
+    --shadow-color: rgba(245,124,0,.18);
+    --overlay-color: rgba(80,40,15,.35);
+
+    --toast-color: rgba(245,124,0,.95);
+
+    --secondary-btn: #ffb66e;
+}
+
+.theme-arctic {
+
+    --primary-color: #2f9ccf;
+    --primary-text: #ffffff;
+
+    --success-color: #52a86c;
+    --danger-color: #d9534f;
+    --warning-color: #e9bb4b;
+
+    --background-color: #f6fcff;
+    --surface-color: #eaf8ff;
+
+    --text-color: #27424c;
+    --secondary-text-color: #6f8a93;
+
+    --border-color: #cfe8f2;
+
+    --income-color: #52a86c;
+    --expense-color: #d9534f;
+
+    --summary-total-color: #8ca5ad;
+
+    --warning-text-color: #e9bb4b;
+    --error-color: #d9534f;
+
+    --shadow-color: rgba(47,156,207,.15);
+    --overlay-color: rgba(20,40,60,.30);
+
+    --toast-color: rgba(47,156,207,.95);
+
+    --secondary-btn: #8bd4f2;
+}
+
+.theme-burgundy {
+
+    --primary-color: #8b1e4d;
+    --primary-text: #ffffff;
+
+    --success-color: #5e9a62;
+    --danger-color: #cf4f5f;
+    --warning-color: #dca43f;
+
+    --background-color: #fff6f8;
+    --surface-color: #fce7ee;
+
+    --text-color: #482434;
+    --secondary-text-color: #8c6474;
+
+    --border-color: #efc7d5;
+
+    --income-color: #5e9a62;
+    --expense-color: #cf4f5f;
+
+    --summary-total-color: #9f7484;
+
+    --warning-text-color: #dca43f;
+    --error-color: #cf4f5f;
+
+    --shadow-color: rgba(139,30,77,.18);
+    --overlay-color: rgba(60,20,35,.35);
+
+    --toast-color: rgba(139,30,77,.95);
+
+    --secondary-btn: #d88ba6;
+}
+
 
 
 * {
